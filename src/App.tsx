@@ -28,6 +28,7 @@ import {
   Users, CalendarDays, CheckCheck, Crosshair, Heart, Smile, Share2, MessageSquare
 } from "lucide-react";
 import BattleArena from "./BattleArena";
+import DevModePanel from "./DevModePanel";
 
 declare const __initial_auth_token: any;
 
@@ -8923,6 +8924,18 @@ One short, electrifying sentence of raw motivation.`;
       {/* 🏆 DUOLINGO-STYLE RANK UP & RANK DOWN MODAL */}
       {/* ========================================== */}
       {renderRankTransitionModal()}
+      <DevModePanel
+        todayStr={todayStr}
+        setTodayStr={setTodayStr}
+        setSelectedDate={setSelectedDate}
+        calYear={calYear}
+        calMonth={calMonth}
+        setCalYear={setCalYear}
+        setCalMonth={setCalMonth}
+        trackerData={trackerData}
+        setTrackerData={setTrackerData}
+        tasks={profile.customTasks || DEFAULT_TASKS}
+      />
     </div>
   );
 }
