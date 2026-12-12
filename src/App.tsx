@@ -27,6 +27,7 @@ import {
   ListTodo, Inbox, TrendingUp, TrendingDown, ArrowRight, PieChart, Crown, Compass, Bell, BellRing, GraduationCap,
   Users, CalendarDays, CheckCheck, Crosshair, Heart, Smile, Share2, MessageSquare
 } from "lucide-react";
+import BattleArena from "./BattleArena";
 
 declare const __initial_auth_token: any;
 
@@ -1217,6 +1218,7 @@ export interface EnabledFeatures {
   rewardShop: boolean;      // 🛒 Reward Shop & Star Economy
   analytics: boolean;       // 📊 Analytics & Heatmap Matrix
   levelMap: boolean;        // 🗺️ Level Map (Calendar Grid)
+  battleArena: boolean;      // ⚔️ Solo-first Discipline Battle Arena
   urgeInterceptor: boolean; // 🛡️ Urge Interceptor (Friction Protocol)
   secondBrain: boolean;     // 🧠 Second Brain Workspace Mode
   myKrishna: boolean;       // 🪶 My Krishna Spiritual Guide Mode
@@ -1232,6 +1234,7 @@ export const DEFAULT_ENABLED_FEATURES: EnabledFeatures = {
   rewardShop: true,
   analytics: true,
   levelMap: true,
+  battleArena: true,
   urgeInterceptor: true,
   secondBrain: true,
   myKrishna: true,
@@ -1262,6 +1265,7 @@ export const FEATURE_PRESETS = [
       rewardShop: false,
       analytics: true,
       levelMap: true,
+      battleArena: false,
       urgeInterceptor: true,
       secondBrain: false,
       myKrishna: false,
@@ -1304,6 +1308,7 @@ export const FEATURE_PRESETS = [
       rewardShop: true,
       analytics: true,
       levelMap: true,
+      battleArena: true,
       urgeInterceptor: false,
       secondBrain: false,
       myKrishna: false,
@@ -1325,6 +1330,7 @@ export const FEATURE_PRESETS = [
       rewardShop: false,
       analytics: true,
       levelMap: true,
+      battleArena: false,
       urgeInterceptor: true,
       secondBrain: true,
       myKrishna: true,
@@ -1398,6 +1404,14 @@ export const FEATURE_METADATA: {
     icon: "📋",
   },
   // Gamification & RPG
+  {
+    key: "battleArena",
+    category: "gamify",
+    categoryLabel: "Gamification & Combat",
+    name: "Battle Arena — Discipline Trials",
+    desc: "Solo-first daily and weekly habit trials with one-time XP and star rewards.",
+    icon: "⚔️",
+  },
   {
     key: "rpgRanks",
     category: "gamify",
@@ -1710,6 +1724,7 @@ export default function App() {
     else if (!isFeatureEnabled("urgeInterceptor") && brainTab === "urge") setBrainTab("dashboard");
     if (!isFeatureEnabled("myKrishna") && appMode === "krishna") setAppMode("habit");
     if (!isFeatureEnabled("levelMap") && habitRoute === "arena") setHabitRoute("hub");
+    if (!isFeatureEnabled("battleArena") && habitRoute === "battle") setHabitRoute("hub");
     if (!isFeatureEnabled("rewardShop") && habitRoute === "shop") setHabitRoute("hub");
     if (!isFeatureEnabled("analytics") && habitRoute === "analysis") setHabitRoute("hub");
     if (!isFeatureEnabled("activePlan") && habitRoute === "plan") setHabitRoute("hub");
@@ -4146,6 +4161,22 @@ CORE MANNERISMS & ESSENCE:
             </div>
           </button>
 
+          )}
+          {/* Fresh Battle Arena */}
+          {isFeatureEnabled("battleArena") && (
+          <button
+            onClick={() => setHabitRoute("battle")}
+            className="relative overflow-hidden rounded-2xl border border-indigo-400/30 bg-gradient-to-br from-[#17234a] to-[#24123f] p-3.5 sm:p-5 text-left shadow-lg transition-all hover:-translate-y-0.5 hover:border-indigo-300/60 flex flex-col justify-between min-h-[116px] sm:min-h-[132px]"
+          >
+            <div className="flex items-center justify-between w-full mb-2 sm:mb-3">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center bg-indigo-300/10 border border-indigo-200/20 text-indigo-200"><Swords className="w-5 h-5 sm:w-6 sm:h-6" /></div>
+              <span className="rounded-full bg-emerald-400/10 border border-emerald-300/20 px-2 py-1 text-[7px] sm:text-[8px] font-black uppercase tracking-wider text-emerald-200">New Arena</span>
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-base font-black text-white">Battle Arena</h3>
+              <p className="text-[8px] sm:text-xs mt-0.5 text-indigo-100/65">Daily trials. Real habit progress.</p>
+            </div>
+          </button>
           )}
           {/* Enter Arena */}
           {isFeatureEnabled("levelMap") && (
@@ -8328,6 +8359,7 @@ One short, electrifying sentence of raw motivation.`;
           {appMode === 'habit' && (
             <>
               {habitRoute === "hub" && renderHabitHub()}
+              {isFeatureEnabled("battleArena") && habitRoute === "battle" && <BattleArena profile={profile} trackerData={trackerData} todayStr={todayStr} theme={t} onUpdateProfile={updateProfileFirebase} />}
               {isFeatureEnabled("levelMap") && habitRoute === "arena" && renderHabitArena()}
               {habitRoute === "tracker" && renderHabitTracker()}
               {isFeatureEnabled("rewardShop") && habitRoute === "shop" && renderShop()}
