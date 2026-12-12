@@ -28,7 +28,6 @@ import {
   Users, CalendarDays, CheckCheck, Crosshair, Heart, Smile, Share2, MessageSquare
 } from "lucide-react";
 import BattleArena from "./BattleArena";
-import DevModePanel from "./DevModePanel";
 
 declare const __initial_auth_token: any;
 
@@ -1962,7 +1961,7 @@ export default function App() {
         const dataMap = { ...prev };
         let changed = false;
         snapshot.forEach((docSnap: any) => {
-          // Keep local Dev Mode scenarios isolated from incoming cloud snapshots.
+          // Keep legacy local-only test fixtures isolated from incoming cloud snapshots.
           if (dataMap[docSnap.id]?._devGenerated) return;
           if (!dataMap[docSnap.id] || JSON.stringify(dataMap[docSnap.id]) !== JSON.stringify(docSnap.data())) {
             dataMap[docSnap.id] = docSnap.data();
@@ -2663,7 +2662,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    // Generated Dev Mode records are local test fixtures, never cloud data.
+    // Legacy local-only test fixtures must never be uploaded as real habit records.
     if (!merged._devGenerated) {
       await persistCloudDocument("tracker_data", dateStr, merged);
     }
@@ -2687,7 +2686,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    // Preserve the local-only boundary if a generated test record is edited.
+    // Preserve the local-only boundary if a legacy test fixture is edited.
     if (!updatedDay._devGenerated) {
       await persistCloudDocument("tracker_data", dateStr, updatedDay);
     }
@@ -8932,18 +8931,6 @@ One short, electrifying sentence of raw motivation.`;
       {/* 🏆 DUOLINGO-STYLE RANK UP & RANK DOWN MODAL */}
       {/* ========================================== */}
       {renderRankTransitionModal()}
-      <DevModePanel
-        todayStr={todayStr}
-        setTodayStr={setTodayStr}
-        setSelectedDate={setSelectedDate}
-        calYear={calYear}
-        calMonth={calMonth}
-        setCalYear={setCalYear}
-        setCalMonth={setCalMonth}
-        trackerData={trackerData}
-        setTrackerData={setTrackerData}
-        tasks={profile.customTasks || DEFAULT_TASKS}
-      />
     </div>
   );
 }
