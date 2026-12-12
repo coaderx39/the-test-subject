@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Bug, CalendarClock, ChevronDown, ChevronUp, FlaskConical, RotateCcw, WandSparkles, X } from "lucide-react";
+import { Bug, CalendarClock, FlaskConical, RotateCcw, WandSparkles, X } from "lucide-react";
 
 type Props = {
   todayStr: string;
@@ -25,12 +25,16 @@ const shiftDate = (value: string, amount: number) => {
 };
 
 export default function DevModePanel(props: Props) {
-  const allowedHost = typeof window !== "undefined" &&
-    (window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1" ||
-      window.location.hostname.endsWith(".vercel.app"));
-  const enabled = allowedHost && typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("devmode") === "1";
+  // Enable automatically on the dedicated beta Vercel project domains.
+  // Do not rely on a query parameter: Android installed/PWA launches may drop it.
+  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+  const isBetaDeployment =
+    hostname === "prateektest39-coaderx39-1950.vercel.app" ||
+    hostname === "prateektest-coaderx39-1950.vercel.app" ||
+    (hostname.startsWith("prateektest39-") && hostname.endsWith(".vercel.app")) ||
+    (hostname.startsWith("prateektest-") && hostname.endsWith(".vercel.app"));
+  const enabled = typeof window !== "undefined" &&
+    (hostname === "localhost" || hostname === "127.0.0.1" || isBetaDeployment);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const originalData = useRef<Record<string, any> | null>(null);
@@ -100,11 +104,11 @@ export default function DevModePanel(props: Props) {
   const buttonClass = "w-full rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-left text-xs font-semibold text-slate-100 transition hover:bg-white/10 disabled:opacity-50";
   return (
     <>
-      <button onClick={() => setOpen(v => !v)} aria-label="Open developer testing tools" className="fixed bottom-24 right-4 z-[150] flex items-center gap-2 rounded-full border border-cyan-300/30 bg-slate-950/95 px-4 py-3 text-xs font-black tracking-wide text-cyan-200 shadow-2xl shadow-cyan-950/50 backdrop-blur-xl">
+      <button onClick={() => setOpen(v => !v)} aria-label="Open developer testing tools" className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-3 sm:right-4 z-[9999] flex items-center gap-2 rounded-full border border-cyan-300/30 bg-slate-950/95 px-4 py-3 text-xs font-black tracking-wide text-cyan-200 shadow-2xl shadow-cyan-950/50 backdrop-blur-xl">
         <Bug size={15} /> DEV
       </button>
       {open && (
-        <div className="fixed bottom-40 right-4 z-[151] max-h-[min(72vh,680px)] w-[min(360px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-cyan-300/20 bg-slate-950/95 p-4 text-slate-100 shadow-2xl shadow-black/60 backdrop-blur-2xl">
+        <div className="fixed bottom-[calc(10.5rem+env(safe-area-inset-bottom))] right-3 sm:right-4 z-[9999] max-h-[min(68dvh,680px)] w-[min(360px,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-cyan-300/20 bg-slate-950/95 p-4 text-slate-100 shadow-2xl shadow-black/60 backdrop-blur-2xl">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2"><FlaskConical size={17} className="text-cyan-300" /><div><div className="text-sm font-black">Developer Mode</div><div className="text-[10px] text-slate-400">Local testing tools · no cloud upload</div></div></div>
             <button onClick={() => setOpen(false)} aria-label="Close developer tools" className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10"><X size={17} /></button>
