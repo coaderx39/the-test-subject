@@ -99,3 +99,32 @@ Additional Data Vault / reset findings from source review:
 - This is a contained safety fix; no other feature logic was changed.
 - Vercel preview deployment for `prateektest39` was not yet available when checked. GitHub Actions run was still pending.
 - Status: code committed; build/deployment and browser export test NOT YET VERIFIED.
+
+## Update — Phase 1 follow-up review (12 December 2026)
+
+Latest application commits:
+- `d4fdd516588d8ce64f7263d20f322ff906c3ecf4` — escape user-entered values in the HTML Habit Tracker report.
+- `ee586fcd8b1a3ccf801b5f44a7b10dc6ed0b37ff` — reset only known Apex-owned browser storage keys; also clear Apex focus-session and notification history, and allow Firestore tracker-deletion failures to reach the reset error handler.
+- `b739dc0f08f4aeb4da4f5e6c083b8aa6b1fad907` — clarify that Data Vault exports a Habit Tracker report, not a full-app backup; parse date-only values as local dates in both report formats.
+
+Static review confirmations:
+- The factory reset no longer calls `localStorage.clear()`; it preserves unrelated keys stored on the same browser origin.
+- The reset now clears the app's known profile, Second Brain, Krishna, tracker, focus-session, notification-dispatch, and legacy migration keys before reseeding current defaults.
+- Firestore tracker deletion errors are no longer silently swallowed. The reset's outer error handler can now report failure rather than showing a success message after a failed tracker deletion.
+- The HTML export escapes user-provided task titles, failure reasons, and diary text.
+- The export UI now explicitly says it is a Habit Tracker report and does not back up other app sections.
+- Date-only export values are parsed at local midnight to avoid UTC date shifts in some time zones.
+
+Known limitations / release blockers:
+- A complete restorable backup/restore covering all app modules is NOT IMPLEMENTED.
+- Cloud retry queue remains in memory. Offline edits are not guaranteed to survive closing or reloading the browser before reconnection.
+- Focus Chamber completion/reward side effects are still inside a React state updater. StrictMode duplicate-effect behaviour is a risk requiring targeted verification; no duplicate reward defect is confirmed.
+- The app has no end-to-end automated acceptance suite covering all modules. Static source review is not a substitute for browser testing.
+- Factory reset remains destructive and must only be tested on a disposable test account. The Firestore operations are not a single atomic transaction; if a cloud operation fails midway, the user must be told the reset did not complete and the account may need reconciliation.
+
+Verification status at this update:
+- GitHub Actions for the latest source commit has not yet reported a successful build.
+- Vercel preview deployment for the latest source commit has not appeared.
+- No live browser tests have been performed for offline/reconnect, Focus Chamber rewards, HTML export opening, reset, or the other module acceptance cases.
+
+Phase 1 status: **NOT READY TO SIGN OFF** until the latest source builds/deploys and the consolidated browser acceptance pass is completed. Production repository remains untouched.
