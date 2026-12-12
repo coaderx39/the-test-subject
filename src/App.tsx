@@ -1811,6 +1811,7 @@ export default function App() {
   const [isNightShiftOpen, setIsNightShiftOpen] = useState(false);
   const [newCustomMission, setNewCustomMission] = useState("");
   const [isRealNightTime, setIsRealNightTime] = useState(new Date().getHours() >= 21 || new Date().getHours() < 4);
+  const cloudSyncWarningShownRef = useRef(false);
   const isNightTime = isRealNightTime;
 
   // ================= FOCUS ENGINE STATE =================
@@ -2580,7 +2581,12 @@ export default function App() {
       return true;
     } catch (error) {
       console.error("Cloud sync failed:", error);
-      showMessage("Saved on this device, but not synced to cloud. Check your connection before switching devices.");
+      // Avoid interrupting every interaction when the connection is unavailable.
+      // Show one gentle warning per app session; keep local changes intact.
+      if (!cloudSyncWarningShownRef.current) {
+        cloudSyncWarningShownRef.current = true;
+        showMessage("Cloud sync is temporarily unavailable. Your changes are saved on this device.");
+      }
       return false;
     }
   };
@@ -8043,39 +8049,11 @@ One short, electrifying sentence of raw motivation.`;
               WebkitTapHighlightColor: "transparent",
             }}
           >
-            <div className="rounded-2xl p-2.5 sm:p-3 bg-[#0e1628]/95 backdrop-blur-2xl border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.55)] text-white relative overflow-hidden active:scale-[0.99] transition-transform">
-              {/* Header: App Name & Meta */}
-              <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-white/10">
-                <div className="flex items-center gap-1.5">
-                  <AppLogo className="w-4 h-4" glow={false} />
-                  <span className="text-[10px] font-black tracking-wider uppercase text-slate-200">
-                    {appMode === "habit" ? "HABIT OS" : appMode === "krishna" ? "MY KRISHNA" : "SECOND BRAIN"}
-                  </span>
-                  <span className="text-slate-600 text-[9px]">•</span>
-                  <span className="text-[9px] font-black text-amber-400 uppercase tracking-tight truncate max-w-[120px]">
-                    {parsed.category}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 text-slate-400">
-                  <span className="text-[9px] font-bold">now</span>
-                  <span className="text-slate-600 text-[9px]">•</span>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleToastDismiss("right");
-                    }}
-                    className="p-0.5 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
-                    title="Dismiss"
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Content Body: Avatar & Notification Text */}
-              <div className="flex items-center gap-2">
+            <div className="rounded-2xl px-3 py-3 sm:px-3.5 sm:py-3 bg-[#0e1628]/95 backdrop-blur-2xl border border-white/12 shadow-[0_10px_28px_rgba(0,0,0,0.42)] text-white relative overflow-hidden active:scale-[0.99] transition-transform">
+              {/* Clean message-only notification */}
+              <div className="flex items-center gap-2.5">
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 shadow-inner border ${
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 border ${
                     parsed.type === "xp"
                       ? "bg-amber-500/20 border-amber-500/40 text-amber-300 shadow-amber-500/20"
                       : parsed.type === "shield"
@@ -8091,10 +8069,10 @@ One short, electrifying sentence of raw motivation.`;
                 </div>
 
                 <div className="flex-1 min-w-0 pr-1">
-                  <h4 className="text-[11px] font-bold tracking-wide text-white leading-tight mb-0.5">
+                  <h4 className="text-xs font-semibold text-white leading-snug mb-0.5">
                     {parsed.title}
                   </h4>
-                  <p className="text-[10px] sm:text-[11px] text-slate-200 font-medium leading-snug break-words line-clamp-2">
+                  <p className="text-[11px] sm:text-xs text-slate-200/95 font-medium leading-snug break-words">
                     {parsed.body}
                   </p>
                 </div>
