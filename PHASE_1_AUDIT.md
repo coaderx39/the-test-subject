@@ -90,3 +90,12 @@ Additional Data Vault / reset findings from source review:
 | Data Vault backup scope | Tracker report only; full-app backup/restore is NOT IMPLEMENTED |
 | Factory reset safety | Broad localStorage clear and incomplete-cloud-error reporting risk; REVIEW REQUIRED |
 | Production release | BLOCKED pending Phase 1 acceptance and remaining phases |
+
+
+## Update — HTML export safety fix
+
+- Commit: `d4fdd516588d8ce64f7263d20f322ff906c3ecf4`.
+- The HTML report now escapes special HTML characters in saved habit titles, failure reasons and diary text before inserting them into the exported document.
+- This is a contained safety fix; no other feature logic was changed.
+- Vercel preview deployment for `prateektest39` was not yet available when checked. GitHub Actions run was still pending.
+- Status: code committed; build/deployment and browser export test NOT YET VERIFIED.
