@@ -1281,3 +1281,24 @@ button:active {
   .apex-analytics-tabs { top: 66px; }
   .apex-tracker-reflection textarea { min-height: 120px; }
 }
+
+
+/* Phase 3 — clearer, more consistent focus and study navigation */
+.apex-premium-shell .apex-bottom-nav button { min-width: 0; -webkit-tap-highlight-color: transparent; }
+.apex-premium-shell .apex-bottom-nav button:focus-visible,
+.focus-chamber-overlay button:focus-visible,
+.focus-chamber-overlay input:focus-visible {
+  outline: 3px solid var(--apex-accent, #d99a35);
+  outline-offset: 3px;
+}
+.apex-premium-shell .apex-bottom-nav button[aria-current="page"] span { font-weight: 800; }
+.focus-chamber-overlay [aria-pressed="true"] { outline: 2px solid rgba(115, 83, 36, .42); outline-offset: 1px; }
+@media (orientation: landscape) and (max-height: 700px) {
+  .focus-chamber-overlay { padding-top: 0 !important; padding-bottom: 0 !important; }
+  .focus-chamber-overlay .focus-chamber-surface { min-height: 100svh; min-height: 100dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-chamber-overlay *, .focus-chamber-overlay *::before, .focus-chamber-overlay *::after {
+    animation-duration: .01ms !important; transition-duration: .01ms !important;
+  }
+}
