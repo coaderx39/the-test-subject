@@ -2902,8 +2902,6 @@ export default function App() {
     saveDayData(selectedDate, updatedTasks, newReason, currentDayData.summary, currentDayData.star, currentSnapshot, extraFlags);
     if (nextVal === "X") {
       checkPerfectDayBonus(selectedDate, updatedTasks, activeTasksCount);
-      const matchedTask = (currentSnapshot || []).find((t: any) => t.id === taskId);
-      const taskTitle = matchedTask?.title || "Habit";
     }
   };
 
