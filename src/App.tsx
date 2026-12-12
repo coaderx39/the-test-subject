@@ -5879,8 +5879,12 @@ CORE MANNERISMS & ESSENCE:
               return (
                 <div
                   key={cat}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedSyllabusCat(cat); } }}
                   onClick={() => setSelectedSyllabusCat(cat)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] sm:text-xs font-black uppercase tracking-wider rounded-xl transition-all border cursor-pointer shrink-0 tap-effect ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] sm:text-xs font-black uppercase tracking-wider rounded-xl transition-all border cursor-pointer shrink-0 tap-effect focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     isSelected
                       ? `${t.btnPrimary} shadow-md scale-105`
                       : `${t.cardInner} ${t.textMain} hover:${t.borderAccent}`
@@ -5913,7 +5917,7 @@ CORE MANNERISMS & ESSENCE:
             onChange={(e) => setNewTopic(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleAddStagingTopic()}
             placeholder={`Add topic to [${selectedSyllabusCat}]...`}
-            className={`flex-1 px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-black uppercase rounded-xl sm:rounded-2xl outline-none transition-colors ${t.input} ${t.fontHeading}`}
+            className={`flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base font-medium rounded-xl sm:rounded-2xl outline-none transition-colors ${t.input}`}
           />
           <button
             onClick={handleAddStagingTopic}
@@ -5932,8 +5936,8 @@ CORE MANNERISMS & ESSENCE:
             value={newSyllabusCat}
             onChange={(e) => setNewSyllabusCat(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleAddSyllabusCategory()}
-            placeholder="CREATE NEW CATEGORY TAG..."
-            className={`flex-1 px-3 py-2 text-[9px] sm:text-xs font-black uppercase rounded-xl outline-none transition-colors ${t.input} ${t.fontHeading}`}
+            placeholder="Create a category..."
+            className={`flex-1 min-w-0 px-3 py-2 text-sm font-medium rounded-xl outline-none transition-colors ${t.input}`}
           />
           <button
             onClick={handleAddSyllabusCategory}
@@ -5946,7 +5950,7 @@ CORE MANNERISMS & ESSENCE:
         <div className="space-y-2.5 sm:space-y-3">
           {brain.stagingTopics.length === 0 && (
             <div className={`text-center py-10 sm:py-12 rounded-2xl border-2 border-dashed font-black uppercase tracking-widest text-xs sm:text-sm ${t.cardInner} ${t.textMuted} border-current/20`}>
-              QUEUE EMPTY • ADD TOPICS TO COMMENCE
+              Your study queue is empty. Add a topic above to get started.
             </div>
           )}
           {brain.stagingTopics.map((topic: any, index: any) => (
@@ -5996,11 +6000,11 @@ CORE MANNERISMS & ESSENCE:
     <div className="apex-screen apex-screen--study-history space-y-6 sm:space-y-8 pb-20 animate-in fade-in duration-300 max-w-4xl mx-auto">
       <div className={`p-5 sm:p-7 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
         <h3 className={`font-black uppercase tracking-widest mb-5 sm:mb-6 flex items-center gap-2 text-xs sm:text-sm border-b pb-3 ${t.textAccent} ${t.fontHeading} ${t.borderAccent}`}>
-          <History size={16} /> ONGOING SPACED REPETITION CYCLES
+          <History size={16} /> Revision in progress
         </h3>
         {brain.studyTopics.length === 0 ? (
           <div className={`text-center py-10 sm:py-12 rounded-2xl border-2 border-dashed font-black uppercase tracking-widest text-xs sm:text-sm ${t.cardInner} ${t.textMuted} border-current/20`}>
-            NO ACTIVE CYCLES
+            No active revisions yet. Move a topic into your study queue to begin.
           </div>
         ) : (
           <div className="space-y-4 sm:space-y-5">
@@ -6069,7 +6073,7 @@ CORE MANNERISMS & ESSENCE:
             <h2 className={`text-lg sm:text-xl font-black uppercase tracking-widest flex items-center gap-2 ${t.textMain} ${t.fontHeading}`}><FolderOpen size={20} className={t.textAccent} /> {expandedWisdomCategory}</h2>
           </div>
           <div className="flex gap-2.5 mb-6 sm:mb-8">
-            <input type="text" value={newWisdom} onChange={(e) => setNewWisdom(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleAddWisdom()} placeholder="DUMP KNOWLEDGE / MODEL..." className={`flex-1 px-4 py-3.5 text-xs sm:text-sm font-black uppercase rounded-2xl outline-none transition-colors ${t.input} ${t.fontHeading}`} />
+            <input type="text" value={newWisdom} onChange={(e) => setNewWisdom(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleAddWisdom()} placeholder="Write a thought, idea or takeaway..." className={`flex-1 min-w-0 px-4 py-3.5 text-sm sm:text-base font-medium rounded-2xl outline-none transition-colors ${t.input}`} />
             <button onClick={handleAddWisdom} className={`px-6 font-black rounded-2xl tap-effect flex items-center justify-center ${t.btnPrimary}`}><Plus size={22} className="stroke-[4]" /></button>
           </div>
           <div className="grid gap-3 sm:gap-4">
@@ -6169,7 +6173,7 @@ CORE MANNERISMS & ESSENCE:
           <h3 className={`font-black uppercase tracking-widest mb-2 sm:mb-3 flex items-center gap-2 text-xs sm:text-sm border-b pb-3 ${t.textAccent} ${t.fontHeading} ${t.borderAccent}`}><Sparkles size={16} /> ASK THE ORACLE</h3>
           <p className={`text-[9px] sm:text-[10px] font-bold tracking-widest uppercase mb-3 sm:mb-4 ${t.textMuted}`}>Query your Brain Dump inbox with Gemini AI.</p>
           <div className="flex gap-2.5">
-            <input type="text" value={oracleQuery} onChange={(e) => setOracleQuery(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleAskOracle('vault')} placeholder="QUERY DUMP NOTES..." className={`flex-1 px-4 py-3 text-xs sm:text-sm font-black uppercase rounded-2xl outline-none transition-colors ${t.input} ${t.fontHeading}`} />
+            <input type="text" value={oracleQuery} onChange={(e) => setOracleQuery(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleAskOracle('vault')} placeholder="Search your saved notes..." className={`flex-1 px-4 py-3 text-xs sm:text-sm font-black uppercase rounded-2xl outline-none transition-colors ${t.input} ${t.fontHeading}`} />
             <button onClick={() => handleAskOracle('vault')} disabled={isOracleThinking} className={`px-5 font-black uppercase rounded-2xl tap-effect disabled:opacity-50 flex items-center justify-center ${t.btnPrimary}`}>{isOracleThinking ? <Circle size={18} className="animate-pulse stroke-[4]" /> : <Send size={18} className="stroke-[3]" />}</button>
           </div>
           {oracleResponse && <div className={`mt-4 sm:mt-5 p-4 sm:p-5 rounded-2xl border-l-4 shadow-lg ${t.cardInner} ${t.borderAccent}`}><p className={`text-xs sm:text-sm font-bold leading-relaxed ${t.textMain}`}>{oracleResponse}</p></div>}
@@ -6177,7 +6181,7 @@ CORE MANNERISMS & ESSENCE:
 
         <div className={`p-5 sm:p-7 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
           <div className={`flex justify-between items-center mb-4 border-b pb-3 ${t.borderAccent}`}>
-            <h3 className={`font-black uppercase tracking-widest text-xs sm:text-sm flex items-center gap-2 ${t.textMain} ${t.fontHeading}`}><BrainCircuit size={16} className={t.textAccent} /> BRAIN DUMP (INBOX)</h3>
+            <h3 className={`font-black uppercase tracking-widest text-xs sm:text-sm flex items-center gap-2 ${t.textMain} ${t.fontHeading}`}><BrainCircuit size={16} className={t.textAccent} /> Quick capture</h3>
             {isVaultSorting && <span className={`text-[9px] sm:text-[10px] px-2.5 py-1 font-black uppercase tracking-widest animate-pulse rounded-full flex items-center gap-1 ${t.badge} ${t.textAccent}`}><Sparkles size={11} /> AI SORTING</span>}
           </div>
           <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-widest mb-4 sm:mb-5 leading-relaxed ${t.textMuted}`}>Fast-capture raw ideas. AI auto-sorts into folders when patterns emerge.</p>
@@ -6465,8 +6469,8 @@ CORE MANNERISMS & ESSENCE:
 
   const renderBrainUrge = () => (
     <div className="apex-screen apex-screen--urge space-y-8 sm:space-y-10 pb-20 pt-4 text-center max-w-md mx-auto animate-in fade-in duration-300">
-      <h2 className={`text-xl sm:text-2xl font-black uppercase tracking-widest flex justify-center items-center gap-2 sm:gap-3 ${t.textMain} ${t.fontHeading}`}><ShieldAlert className={`${t.textAccent} stroke-[3]`} size={28} /> INTERCEPTOR</h2>
-      <p className={`font-black uppercase tracking-widest text-[9px] sm:text-[10px] px-4 sm:px-8 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Trigger this emergency protocol if you are about to break discipline. A friction timer will cool your impulse.</p>
+      <h2 className={`text-xl sm:text-2xl font-black uppercase tracking-widest flex justify-center items-center gap-2 sm:gap-3 ${t.textMain} ${t.fontHeading}`}><ShieldAlert className={`${t.textAccent} stroke-[3]`} size={28} /> Urge support</h2>
+      <p className={`font-black uppercase tracking-widest text-[9px] sm:text-[10px] px-4 sm:px-8 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Use this short pause when you feel pulled away from your goals. Take 90 seconds, breathe, and choose your next step.</p>
 
       {!isUrgeActive ? (
         <button onClick={triggerUrgeInterceptor} className={`w-full aspect-square max-w-[220px] sm:max-w-[280px] mx-auto border-8 rounded-3xl tap-effect flex flex-col items-center justify-center gap-5 sm:gap-6 group mt-8 ${t.btnPrimary} ${t.fontHeading} ${t.borderAccent} hover-lift`}>
