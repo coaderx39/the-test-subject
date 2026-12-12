@@ -8359,7 +8359,7 @@ One short, electrifying sentence of raw motivation.`;
           {appMode === 'habit' && (
             <>
               {habitRoute === "hub" && renderHabitHub()}
-              {isFeatureEnabled("battleArena") && habitRoute === "battle" && <BattleArena profile={profile} trackerData={trackerData} todayStr={todayStr} theme={t} onUpdateProfile={updateProfileFirebase} />}
+              {isFeatureEnabled("battleArena") && habitRoute === "battle" && <BattleArena profile={profile} trackerData={trackerData} todayStr={todayStr} theme={t} onUpdateProfile={updateProfileFirebase} onBack={() => setHabitRoute("hub")} />}
               {isFeatureEnabled("levelMap") && habitRoute === "arena" && renderHabitArena()}
               {habitRoute === "tracker" && renderHabitTracker()}
               {isFeatureEnabled("rewardShop") && habitRoute === "shop" && renderShop()}
