@@ -4336,7 +4336,6 @@ CORE MANNERISMS & ESSENCE:
           >
             <div className="flex items-center justify-between w-full mb-2 sm:mb-3">
               <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center bg-indigo-300/10 border border-indigo-200/20 text-indigo-200"><Swords className="w-5 h-5 sm:w-6 sm:h-6" /></div>
-              <span className="rounded-full bg-emerald-400/10 border border-emerald-300/20 px-2 py-1 text-[7px] sm:text-[8px] font-black uppercase tracking-wider text-emerald-200">New Arena</span>
             </div>
             <div>
               <h3 className="text-xs sm:text-base font-black text-white">Battle Arena</h3>
@@ -5542,7 +5541,7 @@ CORE MANNERISMS & ESSENCE:
         <div className={`apex-brain-quote p-5 sm:p-7 rounded-3xl relative overflow-hidden shadow-2xl border ${t.cardInner} ${t.borderAccent} hover-lift`}>
           <div className="flex items-center gap-2 mb-3">
             <span className={`text-[10px] sm:text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${t.badge} flex items-center gap-1.5`}>
-              <Zap size={13} className="animate-pulse" /> PROTOCOL INITIATED
+              <Zap size={13} className="animate-pulse" /> A thought for today
             </span>
           </div>
           <p className={`text-lg sm:text-2xl font-black uppercase tracking-tight leading-snug ${t.textMain} ${t.fontHeading}`}>
@@ -5554,14 +5553,14 @@ CORE MANNERISMS & ESSENCE:
         <div className={`apex-brain-deadline p-6 sm:p-8 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
           <div className={`flex justify-between items-center mb-5 border-b pb-3 ${t.borderAccent}`}>
             <h2 className={`text-xs sm:text-sm font-black uppercase tracking-widest flex items-center gap-2 ${t.textAccent} ${t.fontHeading}`}>
-              <Clock size={16} /> GLOBAL DEADLINE & VELOCITY
+              <Clock size={16} /> Study deadline
             </h2>
-            <span className={`text-[9px] sm:text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${t.badge}`}>STRATEGY ENGINE</span>
+            <span className={`text-[9px] sm:text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${t.badge}`}>Study plan</span>
           </div>
 
           <div className="apex-brain-stats flex justify-between items-end gap-4">
             <div className="flex flex-col">
-              <label className={`text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1.5 ${t.textMuted} ${t.fontHeading}`}>REMAINING TIMELINE</label>
+              <label className={`text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1.5 ${t.textMuted} ${t.fontHeading}`}>Days remaining</label>
               <div className={`flex items-baseline gap-2 border-b-2 border-transparent transition-colors focus-within:${t.borderAccent}`}>
                 <input
                   type="number"
@@ -5583,7 +5582,7 @@ CORE MANNERISMS & ESSENCE:
           {brain.stagingTopics.length > 0 && (
             <div className={`apex-brain-target mt-6 sm:mt-8 p-5 rounded-2xl border ${t.cardInner} ${t.borderAccent} hover-lift`}>
               <div className="flex justify-between items-center mb-2">
-                <h3 className={`text-[10px] sm:text-xs font-black uppercase tracking-widest ${t.textAccent} ${t.fontHeading}`}>CURRENT STRIKE TARGET</h3>
+                <h3 className={`text-[10px] sm:text-xs font-black uppercase tracking-widest ${t.textAccent} ${t.fontHeading}`}>Your next chapter</h3>
                 <span className={`text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${t.badge} ${t.fontHeading}`}>{brain.stagingTopics[0].category}</span>
               </div>
               <h2 className={`text-base sm:text-xl font-black uppercase tracking-tight truncate mb-4 ${t.textMain} ${t.fontHeading}`}>{brain.stagingTopics[0].title}</h2>
@@ -5599,7 +5598,7 @@ CORE MANNERISMS & ESSENCE:
                   onClick={() => handleStartRevision(brain.stagingTopics[0].id)}
                   className={`flex-1 py-3 sm:py-3.5 text-xs sm:text-sm font-black tracking-widest uppercase rounded-xl tap-effect shadow-lg flex items-center justify-center gap-2 ${t.btnPrimary} ${t.fontHeading}`}
                 >
-                  <CheckCircle2 size={18} /> TARGET DESTROYED (MOVE TO QUEUE)
+                  <CheckCircle2 size={18} /> Move to study queue
                 </button>
               </div>
             </div>
@@ -5781,7 +5780,7 @@ CORE MANNERISMS & ESSENCE:
       <div className={`p-4 sm:p-7 rounded-2xl sm:rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
         <div className={`flex justify-between items-center mb-4 sm:mb-6 border-b pb-3 ${t.borderAccent}`}>
            <h3 className={`font-black uppercase tracking-widest flex items-center gap-2 text-xs sm:text-sm ${t.textAccent} ${t.fontHeading}`}>
-             <Activity size={16} /> LIQUID STRIKE QUEUE ({brain.stagingTopics.length})
+             <Activity size={16} /> Study queue ({brain.stagingTopics.length})
            </h3>
            <span className={`text-[8px] sm:text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full ${t.cardInner} ${t.textMuted}`}>Drag to prioritize</span>
         </div>
@@ -5789,7 +5788,7 @@ CORE MANNERISMS & ESSENCE:
         {/* CATEGORY TAG SELECTOR CHIPS (MOBILE ERGONOMIC) */}
         <div className="space-y-2 mb-4">
           <div className="flex items-center justify-between">
-            <span className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest ${t.textMuted}`}>Category Tag:</span>
+            <span className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest ${t.textMuted}`}>Category</span>
             <span className={`text-[8px] sm:text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${t.badge} ${t.textAccent}`}>Selected: {selectedSyllabusCat}</span>
           </div>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
@@ -5953,11 +5952,11 @@ CORE MANNERISMS & ESSENCE:
 
       <div className={`p-5 sm:p-7 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
         <h3 className={`font-black uppercase tracking-widest mb-5 sm:mb-6 flex items-center gap-2 text-xs sm:text-sm border-b pb-3 ${t.textMain} ${t.fontHeading} ${t.borderAccent}`}>
-          <Trophy size={16} className={t.textAccent} /> HALL OF FAME (MASTERED ARCHIVES)
+          <Trophy size={16} className={t.textAccent} /> Completed chapters
         </h3>
         {brain.masteredTopics.length === 0 ? (
           <div className={`text-center py-10 sm:py-12 rounded-2xl border-2 border-dashed font-black uppercase tracking-widest text-xs sm:text-sm ${t.cardInner} ${t.textMuted} border-current/20`}>
-            EMPTY VAULT • COMPLETE A SPACED CYCLE TO ARCHIVE
+            No completed chapters yet. Finish your revision cycle to see them here.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
