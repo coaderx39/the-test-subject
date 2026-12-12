@@ -7534,10 +7534,12 @@ CORE MANNERISMS & ESSENCE:
     const todayEvents = sortedEvents.filter((e) => e.date === todayStr && !e.completed);
     const upcomingEvents = sortedEvents.filter((e) => e.date > todayStr && !e.completed);
     const completedEvents = sortedEvents.filter((e) => e.completed);
+    const pastEvents = sortedEvents.filter((e) => e.date < todayStr && !e.completed);
 
     const filteredEvents = sortedEvents.filter((ev) => {
       if (scheduleFilter === "today") return ev.date === todayStr && !ev.completed;
       if (scheduleFilter === "upcoming") return ev.date > todayStr && !ev.completed;
+      if (scheduleFilter === "past") return ev.date < todayStr && !ev.completed;
       if (scheduleFilter === "completed") return ev.completed;
       if (scheduleFilter !== "all") return ev.category === scheduleFilter;
       return true;
@@ -7740,6 +7742,16 @@ CORE MANNERISMS & ESSENCE:
                 ⏳ Upcoming ({upcomingEvents.length})
               </button>
               <button
+                onClick={() => setScheduleFilter("past")}
+                className={`px-3 py-1.5 rounded-xl border tap-effect transition-all flex-shrink-0 ${
+                  scheduleFilter === "past"
+                    ? "bg-rose-500 text-white border-rose-400 font-black"
+                    : "bg-rose-500/10 border-rose-400/30 text-rose-300 hover:bg-rose-500/20"
+                }`}
+              >
+                Past due ({pastEvents.length})
+              </button>
+              <button
                 onClick={() => setScheduleFilter("completed")}
                 className={`px-3 py-1.5 rounded-xl border tap-effect transition-all flex-shrink-0 ${
                   scheduleFilter === "completed"
@@ -7747,7 +7759,7 @@ CORE MANNERISMS & ESSENCE:
                     : "bg-white/5 border-white/10 text-slate-400 hover:text-white"
                 }`}
               >
-                ✅ Done ({completedEvents.length})
+                Completed ({completedEvents.length})
               </button>
             </div>
 
@@ -7755,10 +7767,18 @@ CORE MANNERISMS & ESSENCE:
             {filteredEvents.length === 0 ? (
               <div className={`text-center py-10 rounded-2xl border border-dashed border-white/10 ${t.cardInner} space-y-2`}>
                 <span className="text-3xl block">📅</span>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-slate-400 tracking-wide">
                   {scheduleFilter === "all"
                     ? "No classes or meetings scheduled yet."
-                    : `No events in "${scheduleFilter}" category.`}
+                    : scheduleFilter === "today"
+                    ? "Nothing scheduled for today."
+                    : scheduleFilter === "upcoming"
+                    ? "No upcoming events."
+                    : scheduleFilter === "past"
+                    ? "You're all caught up. No past-due events."
+                    : scheduleFilter === "completed"
+                    ? "No completed events yet."
+                    : `No ${scheduleFilter} events found.`}
                 </p>
                 <p className="text-[10px] text-slate-500">
                   Use the form above to add future events like "Economics Class on Feb 12, 2027".
