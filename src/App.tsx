@@ -1948,6 +1948,10 @@ export default function App() {
   const krishnaStateRef = useRef(krishnaState);
   const trackerDataRef = useRef(trackerData);
   const cloudWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const pendingCloudPatchesRef = useRef<Record<string, { patch: Record<string, any>; revision: number }>>({});
+  const cloudPatchRevisionRef = useRef(0);
+  const getPendingCloudPatch = (collectionName: string, documentId: string) =>
+    pendingCloudPatchesRef.current[collectionName + "/" + documentId]?.patch || {};
   profileRef.current = profile;
   brainRef.current = brain;
   krishnaStateRef.current = krishnaState;
@@ -2013,8 +2017,11 @@ export default function App() {
         snapshot.forEach((docSnap: any) => {
           // Keep legacy local-only test fixtures isolated from incoming cloud snapshots.
           if (dataMap[docSnap.id]?._devGenerated) return;
-          if (!dataMap[docSnap.id] || JSON.stringify(dataMap[docSnap.id]) !== JSON.stringify(docSnap.data())) {
-            dataMap[docSnap.id] = docSnap.data();
+          // Preserve fields with local writes still awaiting cloud acknowledgement.
+          const pendingPatch = getPendingCloudPatch("tracker_data", docSnap.id);
+          const remoteAndPending = { ...docSnap.data(), ...pendingPatch };
+          if (!dataMap[docSnap.id] || JSON.stringify(dataMap[docSnap.id]) !== JSON.stringify(remoteAndPending)) {
+            dataMap[docSnap.id] = remoteAndPending;
             changed = true;
           }
         });
@@ -2038,7 +2045,7 @@ export default function App() {
         data.customShopItems = ensureShopItems(data.customShopItems);
         data.enabledFeatures = { ...DEFAULT_ENABLED_FEATURES, ...(data.enabledFeatures || {}) };
         setProfile((prev: any) => {
-          const merged = { ...prev, ...data };
+          const merged = { ...prev, ...data, ...getPendingCloudPatch("rpg_profile", "data") };
           try {
             localStorage.setItem('apex_profile_v5', JSON.stringify(merged));
           } catch (e) {
@@ -2058,7 +2065,7 @@ export default function App() {
     const unsubsBrain = onSnapshot(brainRef, (docSnap) => {
       if (docSnap.exists()) {
         setBrain((prev: any) => {
-          const merged = { ...prev, ...docSnap.data() };
+          const merged = { ...prev, ...docSnap.data(), ...getPendingCloudPatch("second_brain", "data") };
           try {
             localStorage.setItem('apex_brain_v5', JSON.stringify(merged));
           } catch (e) {
@@ -2078,7 +2085,7 @@ export default function App() {
     const unsubsKrishna = onSnapshot(krishnaRef, (docSnap) => {
       if (docSnap.exists()) {
         setKrishnaState((prev) => {
-          const merged = { ...prev, ...docSnap.data() } as KrishnaState;
+          const merged = { ...prev, ...docSnap.data(), ...getPendingCloudPatch("my_krishna", "data") } as KrishnaState;
           try {
             localStorage.setItem('apex_krishna_v5', JSON.stringify(merged));
           } catch (e) {
@@ -2626,10 +2633,23 @@ export default function App() {
   // ==========================================
   // DUAL SAVE WRAPPERS
   // ==========================================
-  const persistCloudDocument = async (collectionName: string, documentId: string, data: any) => {
+  const persistCloudDocument = async (collectionName: string, documentId: string, localPatch: any) => {
     if (!user || !db) return true;
+    const pendingKey = collectionName + "/" + documentId;
+    const revision = ++cloudPatchRevisionRef.current;
+    const previousPatch = pendingCloudPatchesRef.current[pendingKey]?.patch || {};
+    pendingCloudPatchesRef.current[pendingKey] = {
+      patch: { ...previousPatch, ...localPatch },
+      revision,
+    };
     const write = cloudWriteQueueRef.current.then(async () => {
-      await setDoc(doc(db, "artifacts", appId, "users", user.uid, collectionName, documentId), data, { merge: true });
+      // Send only locally changed fields, not a stale full-document snapshot.
+      const pending = pendingCloudPatchesRef.current[pendingKey];
+      const patchToWrite = pending ? pending.patch : localPatch;
+      await setDoc(doc(db, "artifacts", appId, "users", user.uid, collectionName, documentId), patchToWrite, { merge: true });
+      if (pendingCloudPatchesRef.current[pendingKey]?.revision === pending?.revision) {
+        delete pendingCloudPatchesRef.current[pendingKey];
+      }
     });
     cloudWriteQueueRef.current = write.catch(() => undefined);
     try {
@@ -2683,7 +2703,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    await persistCloudDocument("rpg_profile", "data", newProfile);
+    await persistCloudDocument("rpg_profile", "data", updates);
   };
 
   const updateBrainFirebase = async (updates: any) => {
@@ -2695,7 +2715,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    await persistCloudDocument("second_brain", "data", newBrain);
+    await persistCloudDocument("second_brain", "data", updates);
   };
 
   const updateKrishnaFirebase = async (updates: Partial<KrishnaState>) => {
@@ -2707,7 +2727,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    await persistCloudDocument("my_krishna", "data", newKrishna);
+    await persistCloudDocument("my_krishna", "data", updates);
   };
 
   const updateTrackerFirebase = async (dateStr: string, updatedRecord: any) => {
@@ -2723,7 +2743,7 @@ export default function App() {
     }
     // Legacy local-only test fixtures must never be uploaded as real habit records.
     if (!merged._devGenerated) {
-      await persistCloudDocument("tracker_data", dateStr, merged);
+      await persistCloudDocument("tracker_data", dateStr, updatedRecord);
     }
   };
 
@@ -2748,7 +2768,10 @@ export default function App() {
     }
     // Preserve the local-only boundary if a legacy test fixture is edited.
     if (!updatedDay._devGenerated) {
-      await persistCloudDocument("tracker_data", dateStr, updatedDay);
+      const localPatch = Object.fromEntries(
+        Object.entries(updatedDay).filter(([key, value]) => JSON.stringify(existing[key]) !== JSON.stringify(value))
+      );
+      await persistCloudDocument("tracker_data", dateStr, localPatch);
     }
   };
 
