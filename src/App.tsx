@@ -3277,7 +3277,7 @@ export default function App() {
 
     filteredDates.forEach((dateStr) => {
       const data = trackerData[dateStr];
-      const dateFormatted = new Date(dateStr).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", });
+      const dateFormatted = new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", });
       htmlContent += `<div class="day-card"><div class="date-title">📅 ${dateFormatted}</div><ul>`;
       let hasTasks = false, allX = true;
       const activeListForDay = data.taskSnapshot || profile.customTasks || DEFAULT_TASKS;
@@ -3319,7 +3319,7 @@ export default function App() {
 
     filteredDates.forEach((dateStr) => {
       const data = trackerData[dateStr];
-      const dateFormatted = new Date(dateStr).toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric", });
+      const dateFormatted = new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric", });
       textContent += `📅 ${dateFormatted}\n`;
       let hasTasks = false, allX = true;
       const activeListForDay = data.taskSnapshot || profile.customTasks || DEFAULT_TASKS;
@@ -5529,7 +5529,7 @@ CORE MANNERISMS & ESSENCE:
         <h2 className={`text-lg sm:text-2xl font-black flex items-center gap-2 ${t.textMain} ${t.fontHeading}`}><Download className={`w-5 h-5 sm:w-6 sm:h-6 ${t.textAccent}`} /> Data Vault</h2>
       </div>
       <div className={`p-5 sm:p-7 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
-        <p className={`text-[10px] sm:text-sm mb-5 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Select your date range and export your complete performance ledger.</p>
+        <p className={`text-[10px] sm:text-sm mb-5 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Export a Habit Tracker report for your selected date range. This report does not include a full backup of other app sections.</p>
         <div className="space-y-3.5 sm:space-y-4 mb-5 sm:mb-6">
           <div>
             <label className={`block text-[9px] sm:text-xs font-black mb-1.5 uppercase tracking-widest ${t.textMuted} ${t.fontHeading}`}>START DATE</label>
