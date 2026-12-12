@@ -177,7 +177,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
         <div className={`rounded-full px-3 py-1.5 text-[8px] font-black uppercase tracking-wider ${t.badge}`}>New progress each day</div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
         {missions.map((mission) => {
           const Icon = mission.icon;
           const isClaimed = !!claimed[todayStr + ":" + mission.id];
@@ -188,7 +188,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
               <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${mission.accent}`} />
               <div className="flex items-start justify-between gap-3">
                 <div className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${mission.accent} text-slate-950 shadow-lg`}><Icon size={21} /></div>
-                {isClaimed ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[8px] font-black uppercase text-emerald-300"><CheckCircle2 size={12} /> Claimed</span> : isComplete ? <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-[8px] font-black uppercase text-amber-300">Complete</span> : <span className={`rounded-full px-2.5 py-1 text-[8px] font-black uppercase ${t.badge}`}>In progress</span>}
+                {isClaimed ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[9px] font-bold uppercase text-emerald-300"><CheckCircle2 size={12} /> Claimed</span> : isComplete ? <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-[9px] font-bold uppercase text-amber-300">Complete</span> : <span className={`rounded-full px-2.5 py-1 text-[9px] font-bold uppercase ${t.badge}`}>In progress</span>}
               </div>
               <h3 className={`mt-4 text-base font-black ${t.textMain}`}>{mission.title}</h3>
               <p className={`mt-1 text-xs sm:text-sm leading-relaxed ${t.textMuted}`}>{mission.subtitle}</p>
