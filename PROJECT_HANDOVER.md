@@ -72,8 +72,45 @@ Apex Mind OS is a student-focused personal productivity system. Major workspaces
 - Before any code change, state the intended scope and files. After changes, report commit SHA, deployment status and what the user should test.
 - If a new chat is started, read this file first and continue from the latest checklist state and latest beta commit. Ask the user only for any test results that are not recorded here.
 
+## Current phase status (user-confirmed — 12 December 2026)
+
+- **Phase 1 — Stabilisation and data safety: COMPLETE.** The user confirms Phase 1 was successfully completed in the preceding chat.
+- **Phase 2 — AI intelligence: COMPLETE.** The user confirms app-data retrieval, exact calculations, question understanding, and conversational improvements were completed in the preceding chat.
+- **Active phase: Phase 3 — User experience.** Scope: vocabulary and terminology, navigation, Second Brain, Battle Arena, Focus Chamber, and consistent design.
+- Continue all Phase 3 work in `coaderx39/the-test-subject` (beta) only.
+- Do not modify production repository `coaderx39/for-my-use` until all phases are complete and the user explicitly approves transfer.
+
+## Phase 3 working plan
+
+1. **Vocabulary & clarity:** unify labels, action names, helper text, empty states, and instructions. Prefer clear student-friendly wording; avoid unnecessary military/technical jargon and inconsistent naming.
+2. **Navigation:** review workspace switching, desktop navigation, mobile bottom navigation, back paths, active states, and feature-toggle interactions. Keep navigation predictable and avoid duplicate destinations.
+3. **Second Brain:** improve the study workflow hierarchy across Mission, Queue, History, Wisdom, Vault/notes, and Urge tools; improve scanability, adding/reordering topics, and empty states without changing study scheduling or stored data logic unless a confirmed UX defect requires it.
+4. **Battle Arena:** align its visual language and responsive layout with the rest of the app; make mission progress, eligibility, claimed rewards, and next actions easy to understand. Preserve reward calculations and claim protection.
+5. **Focus Chamber:** refine the timer setup, start/pause/skip controls, mode clarity, stats/history, settings access, and portrait/landscape behaviour. Preserve timer/reward logic and previously accepted flip-clock behaviour.
+6. **Design consistency:** create/reuse consistent spacing, typography, card hierarchy, buttons, badges, borders, focus states, and responsive patterns across these areas and the theme engine.
+7. **Acceptance:** test desktop and mobile layouts, all navigation paths, feature toggles, theme switching, empty/populated states, and regression of existing data/actions. Record PASS / FAIL / NOT TESTED.
+
+## Phase 3 baseline observations (static review)
+
+- The beta app currently uses a large `src/App.tsx` (about 9,300 lines); Battle Arena is a separate `src/BattleArena.tsx` component.
+- The app has a theme engine with many themes; consistency must work across themes rather than only the default.
+- Navigation uses separate workspace modes and different bottom navigation sets for Habit OS and Second Brain. Labels currently mix shorthand (e.g. HUB, ARENA, SHOP, STATS, MISSION, QUEUE, DUMP, URGE) and longer names elsewhere.
+- Second Brain queue/history/wisdom/vault and urge screens are implemented within `src/App.tsx`, not separate files.
+- Focus Chamber is also embedded in `src/App.tsx`; its timer and multiple views are in the same large component.
+- Battle Arena is a separate component with its own visual treatment; alignment with the app-wide theme system needs review.
+- These are static source observations, not yet browser-tested conclusions.
+
+## Working rules
+
+- Beta first: work only in `coaderx39/the-test-subject` on `main` unless a separate branch is explicitly agreed.
+- Do not modify `coaderx39/for-my-use` (production) until the user explicitly approves release.
+- Preserve working features, business logic, user data, and previous accepted redesign decisions.
+- Avoid broad refactoring of `src/App.tsx`; prefer contained UI-only edits and separate component styling where safe.
+- Do not claim a feature works just because its component or route exists.
+- After each coherent batch, report commit SHA, deployment status, and the simple user-facing areas to check.
+
 ## Current stopping point
 
-- Phase 1 is in progress.
-- User is testing prateektest39 and currently reports no visible issue.
-- Next work: finish the remaining static review and produce a module-by-module PASS / FAIL / NOT TESTED checklist. Then perform targeted testing/fixes in one or two substantial batches rather than many tiny upgrades.
+- Phase 1 and Phase 2 are marked complete based on the user's confirmation in this chat.
+- Phase 3 UX audit has begun. No Phase 3 source-code changes have been made yet.
+- Next work: review the exact desktop/mobile navigation and theme styling, then make the first coherent Phase 3 batch without changing business logic.
