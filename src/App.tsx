@@ -1639,7 +1639,49 @@ const LongPressItem = ({ item, onDelete, children, duration = 800, t }: any) => 
 // ==========================================
 // MAIN APP COMPONENT
 // ==========================================
-export default function App() {
+export default const renderCoachFormattedText = (rawText: string): React.ReactNode => {
+  const renderInline = (line: string): React.ReactNode[] => {
+    const tokenPattern = /(\\*\\*[^*]+\\*\\*|__[^_]+__|\\*[^*]+\\*|_[^_]+_|\x60[^\x60]+\x60)/g;
+    const parts = line.split(tokenPattern).filter((part) => part.length > 0);
+    return parts.map((part, index) => {
+      if ((part.startsWith("**") && part.endsWith("**")) || (part.startsWith("__") && part.endsWith("__"))) {
+        return <strong key={index} className="font-bold">{part.slice(2, -2)}</strong>;
+      }
+      if ((part.startsWith("*") && part.endsWith("*")) || (part.startsWith("_") && part.endsWith("_"))) {
+        return <em key={index}>{part.slice(1, -1)}</em>;
+      }
+      if (part.startsWith("`") && part.endsWith("`")) {
+        return <code key={index} className="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono text-[0.92em]">{part.slice(1, -1)}</code>;
+      }
+      return <React.Fragment key={index}>{part}</React.Fragment>;
+    });
+  };
+
+  const lines = String(rawText || "").replace(/\\r/g, "").split("\\n");
+  return (
+    <div className="space-y-1.5">
+      {lines.map((originalLine, index) => {
+        const line = originalLine.trim();
+        if (!line) return <div key={index} className="h-1" />;
+        const heading = line.match(/^#{1,3}\\s+(.+)$/);
+        if (heading) {
+          return <div key={index} className="font-bold text-[1.02em] pt-1">{renderInline(heading[1])}</div>;
+        }
+        const bullet = line.match(/^[-*•]\\s+(.+)$/);
+        if (bullet) {
+          return <div key={index} className="flex items-start gap-2 pl-1"><span className="opacity-60 mt-0.5">•</span><span className="min-w-0">{renderInline(bullet[1])}</span></div>;
+        }
+        const numbered = line.match(/^\\d+[.)]\\s+(.+)$/);
+        if (numbered) {
+          return <div key={index} className="flex items-start gap-2 pl-1"><span className="font-semibold opacity-70">{line.match(/^\\d+/)?.[0]}.</span><span className="min-w-0">{renderInline(numbered[1])}</span></div>;
+        }
+        return <p key={index} className="whitespace-pre-wrap">{renderInline(line)}</p>;
+      })}
+    </div>
+  );
+};
+
+function App() {
   const [appMode, setAppMode] = useState<"habit" | "brain" | "krishna">("habit");
   const [user, setUser] = useState<any>(null);
   const [todayStr, setTodayStr] = useState(getRealTodayStr());
@@ -5413,7 +5455,7 @@ CORE MANNERISMS & ESSENCE:
           {chatMessages.map((msg, i) => (
             <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} animate-in fade-in`}>
               <div className={`max-w-[85%] md:max-w-[75%] p-3.5 sm:p-4 shadow-lg text-xs sm:text-sm leading-relaxed ${t.fontHeading} ${msg.role === "user" ? t.btnPrimary + " rounded-2xl rounded-tr-sm" : t.cardInner + " " + t.textMain + " rounded-2xl rounded-tl-sm border " + t.borderAccent}`}>
-                {msg.text}
+                {msg.role === "ai" ? renderCoachFormattedText(msg.text) : msg.text}
               </div>
             </div>
           ))}
