@@ -159,13 +159,15 @@ Preservation:
 Verification:
 - Static source checks confirm the above changes are present.
 - GitHub Actions run `48982347841` is still in progress at dependency installation; its build step has not started yet.
-- A new Vercel staging deployment could not be created because the Vercel deployment API reached the team's daily limit (HTTP 402, retry after 24 hours). No new preview exists yet for commit `3d8ff53...`.
-- Therefore Phase 4 source implementation is complete, but build/deployment and interactive acceptance remain pending. Do not describe Phase 4 as fully tested or release-ready until the build succeeds and the updated preview is checked.
+- Vercel Git integration produced a READY beta-project deployment for the first Phase 4 source batch `ec9ac7e...`: `https://prateektest39-8bvgdevwv-coaderx39-1950.vercel.app`. This deployment does not include the follow-up Settings/My Krishna changes in `3d8ff53...`.
+- A fresh deployment for `3d8ff53...` could not be created because the Vercel deployment API reached the team's daily limit (HTTP 402, retry after 24 hours).
+- GitHub Actions run `48982448058` is currently in progress at dependency installation for the handover update commit; the build step has not started.
+- Therefore Phase 4 source implementation is complete, but final build/deployment and interactive acceptance remain pending. Do not describe Phase 4 as fully tested or release-ready until the latest source builds and the updated preview is checked.
 
 ## Current stopping point
 
 - Phase 1 and Phase 2 remain user-confirmed complete.
 - Phase 3 source implementation is complete through `faf0149...`; previous staging build succeeded, and user reported the app is working well.
-- Phase 4 source implementation is complete through `3d8ff53b474a024d74c15c340442ffb42724f391`; new build and preview are pending due Vercel's daily deployment API limit.
+- Phase 4 source implementation is complete through `3d8ff53b474a024d74c15c340442ffb42724f391`; the first batch `ec9ac7e...` has a READY beta-project deployment, while the latest Settings/My Krishna batch still needs its own build and preview due Vercel's daily deployment API limit.
 - Next: finish CI/build verification, obtain the Phase 4 staging preview when deployment quota resets, and complete final Phase 5 regression/mobile/data-safety/performance checks. Production remains untouched.
 - Last known Phase 3 staging preview: `https://prateektest39-ong990jxr-coaderx39-1950.vercel.app`.
