@@ -133,9 +133,39 @@ Verification status:
 - GitHub Actions run `48980915997` remains in progress at dependency installation; Vercel's own production build has already passed.
 - Browser/device interaction testing is not yet complete. The Phase 3 implementation is complete in source, while final visual/interaction acceptance remains pending desktop/mobile checks.
 
+## Phase 4 implementation update — 12 December 2026
+
+Phase 4 implementation changes are committed to beta `main`:
+- `ec9ac7efec5d8a009448af4a38cce93cc0b97538` — main Phase 4 feature and UX improvements.
+- `3d8ff53b474a024d74c15c340442ffb42724f391` — Settings, theme and My Krishna reliability improvements.
+
+Completed:
+- Second Brain: aligned the Move to Study Queue checkmark and button sizing with the adjacent Focus action.
+- Level Map renamed **Progress Calendar** throughout user-facing labels; calendar action renamed **Go to Today**.
+- Dispatcher renamed **My Schedule**. Notification copy now accurately states that browser alerts work while the app is open; no background Web Push capability is claimed.
+- Schedule event creation, filters and event history remain on the existing data model.
+- RPG: rank/XP progress control is keyboard accessible.
+- Reward Shop: purchased item expiry begins at the actual purchase time instead of midnight at the start of the day.
+- Oracle: searches the selected Wisdom or saved-notes collection, gives clear empty-state responses, limits prompt context, treats notes as reference material, and avoids guessing when notes lack an answer.
+- My Krishna: avoids repeated sends while a response is pending, sends only the latest 24 messages as AI context while retaining full saved conversation history, and uses clearer connection-error copy and accessible input labels.
+- Settings renamed from Command Center; Feature Control Center renamed Manage Features; feature filters and theme selection expose their selected state.
+- Data Vault validates reversed date ranges and labels the download as an HTML report; its page continues to clearly state that it is a Habit Tracker report, not a complete app backup.
+
+Preservation:
+- No database schema migration or record deletion was introduced.
+- Existing schedule, rank, XP, stars, reward inventory, Krishna conversation history, settings and theme data formats remain intact.
+- Production repository `coaderx39/for-my-use` remains untouched.
+
+Verification:
+- Static source checks confirm the above changes are present.
+- GitHub Actions run `48982347841` is still in progress at dependency installation; its build step has not started yet.
+- A new Vercel staging deployment could not be created because the Vercel deployment API reached the team's daily limit (HTTP 402, retry after 24 hours). No new preview exists yet for commit `3d8ff53...`.
+- Therefore Phase 4 source implementation is complete, but build/deployment and interactive acceptance remain pending. Do not describe Phase 4 as fully tested or release-ready until the build succeeds and the updated preview is checked.
+
 ## Current stopping point
 
 - Phase 1 and Phase 2 remain user-confirmed complete.
-- Phase 3 implementation is complete in beta source through `faf0149aedc9e44a9193209ec1b82bd0d65f215b`; Vercel staging build is READY and compiled successfully.
-- Remaining acceptance: desktop/mobile interaction checks for navigation, Second Brain, Battle Arena, Focus Chamber, theme switching, feature toggles, and data-preserving regression. User review is still required before release.
-- Staging preview: `https://prateektest39-ong990jxr-coaderx39-1950.vercel.app`.
+- Phase 3 source implementation is complete through `faf0149...`; previous staging build succeeded, and user reported the app is working well.
+- Phase 4 source implementation is complete through `3d8ff53b474a024d74c15c340442ffb42724f391`; new build and preview are pending due Vercel's daily deployment API limit.
+- Next: finish CI/build verification, obtain the Phase 4 staging preview when deployment quota resets, and complete final Phase 5 regression/mobile/data-safety/performance checks. Production remains untouched.
+- Last known Phase 3 staging preview: `https://prateektest39-ong990jxr-coaderx39-1950.vercel.app`.
