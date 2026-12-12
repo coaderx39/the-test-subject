@@ -8501,7 +8501,7 @@ CORE MANNERISMS & ESSENCE:
                 <div className="apex-bottom-nav-inner max-w-md sm:max-w-lg mx-auto grid grid-cols-5 px-1 py-1 sm:py-1.5 pb-[calc(env(safe-area-inset-bottom,0px)+6px)]">
                   {[
                     { id: 'hub', icon: Trophy, label: 'HOME', ariaLabel: 'Open Habit OS home' },
-                    { id: 'arena', icon: Swords, label: 'ARENA', ariaLabel: 'Open Level Map arena', featureKey: "levelMap" },
+                    { id: 'arena', icon: CalendarDays, label: 'CALENDAR', ariaLabel: 'Open discipline calendar', featureKey: "levelMap" },
                     {
                       id: 'tracker',
                       icon: CheckSquare,
@@ -8801,7 +8801,7 @@ CORE MANNERISMS & ESSENCE:
 
                     <div className="focus-mode-row mb-4 flex flex-wrap justify-center gap-2">
                       {(["pomodoro", "deepflow", "timer", "stopwatch"] as const).map((mode) => (
-                        <button key={mode} type="button" aria-pressed={focusState.mode === mode} onClick={() => switchFocusMode(mode)} className={"rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all " + (focusState.mode === mode ? "bg-[#efc36d] text-[#493b27] shadow-sm" : "bg-[#f9ead0]/70 text-[#85745d]")}>
+                        <button key={mode} type="button" aria-pressed={focusState.mode === mode} onClick={() => switchFocusMode(mode)} className={"min-h-9 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide transition-all " + (focusState.mode === mode ? "bg-[#efc36d] text-[#493b27] shadow-sm" : "bg-[#f9ead0]/70 text-[#85745d]")}>
                           {mode === "deepflow" ? "deep flow" : mode}
                         </button>
                       ))}
