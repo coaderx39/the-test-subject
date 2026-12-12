@@ -122,7 +122,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
               <div className={`mb-2 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold tracking-wide ${t.badge} ${t.textAccent}`}>
                 <Swords size={12} /> Your daily challenges
               </div>
-              <h1 className={`text-2xl sm:text-4xl font-black tracking-tight ${t.textMain}`}>Daily Challenges</h1>
+              <h1 className={`text-2xl sm:text-4xl font-black tracking-tight ${t.textMain}`}>Battle Arena</h1>
               <p className={`mt-2 max-w-xl text-sm sm:text-base leading-relaxed ${t.textMuted}`}>
                 Compete against your own consistency. Clear real-life habit trials, collect rewards and build a stronger streak.
               </p>
@@ -191,7 +191,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
                 {isClaimed ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[8px] font-black uppercase text-emerald-300"><CheckCircle2 size={12} /> Claimed</span> : isComplete ? <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-[8px] font-black uppercase text-amber-300">Complete</span> : <span className={`rounded-full px-2.5 py-1 text-[8px] font-black uppercase ${t.badge}`}>In progress</span>}
               </div>
               <h3 className={`mt-4 text-base font-black ${t.textMain}`}>{mission.title}</h3>
-              <p className={`mt-1 text-[11px] ${t.textMuted}`}>{mission.subtitle}</p>
+              <p className={`mt-1 text-xs sm:text-sm leading-relaxed ${t.textMuted}`}>{mission.subtitle}</p>
               <div className="mt-4 flex items-center justify-between text-[10px] font-bold">
                 <span className={t.textMuted}>Progress</span>
                 <span className={t.textMain}>{mission.current} / {mission.target}</span>
@@ -199,7 +199,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/20">
                 <div className={`h-full rounded-full bg-gradient-to-r ${mission.accent} transition-all duration-500`} style={{ width: percent + "%" }} />
               </div>
-              <p className={`mt-3 min-h-[30px] text-[9px] leading-relaxed ${t.textMuted}`}>{mission.detail}</p>
+              <p className={`mt-3 min-h-[30px] text-[11px] leading-relaxed ${t.textMuted}`}>{mission.detail}</p>
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
                 <div className="flex flex-wrap gap-2 text-[9px] font-black">
                   <span className="rounded-lg bg-amber-400/10 px-2 py-1 text-amber-300">+{mission.rewardXp} XP</span>
@@ -209,7 +209,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
                   type="button"
                   disabled={!isComplete || isClaimed || !!claiming}
                   onClick={() => claimReward(mission)}
-                  className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[9px] font-black uppercase tracking-wider transition-all disabled:cursor-not-allowed disabled:opacity-40 ${isClaimed ? "bg-emerald-500/15 text-emerald-300" : isComplete ? "bg-gradient-to-r from-amber-300 to-yellow-500 text-slate-950 shadow-lg hover:brightness-110" : "bg-white/5 text-slate-400"}`}
+                  className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-bold uppercase tracking-wide transition-all disabled:cursor-not-allowed disabled:opacity-40 ${isClaimed ? "bg-emerald-500/15 text-emerald-300" : isComplete ? "bg-gradient-to-r from-amber-300 to-yellow-500 text-slate-950 shadow-lg hover:brightness-110" : "bg-white/5 text-slate-400"}`}
                 >
                   {claiming === mission.id ? "Saving…" : isClaimed ? <><CheckCircle2 size={13} /> Collected</> : isComplete ? <><Trophy size={13} /> Claim</> : <><Lock size={12} /> Locked</>}
                 </button>
@@ -228,7 +228,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
           {weeklyDays.map((day) => {
             const solid = day.done >= Math.min(3, Math.max(1, day.total)) && day.total > 0;
             return <div key={day.date} className={`rounded-xl border p-2 text-center ${solid ? "border-emerald-400/40 bg-emerald-500/15" : "border-white/10 bg-black/10"}`}>
-              <div className="text-[8px] font-bold text-slate-400">{new Date(day.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short" })}</div>
+              <div className="text-[9px] font-semibold text-slate-400">{new Date(day.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short" })}</div>
               <div className={`mt-1 text-sm font-black ${solid ? "text-emerald-300" : t.textMuted}`}>{solid ? "✓" : day.done}</div>
             </div>;
           })}
