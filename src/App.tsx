@@ -6270,7 +6270,7 @@ CORE MANNERISMS & ESSENCE:
       lastFocusTickRef.current = Date.now();
       interval = setInterval(() => {
         const now = Date.now();
-        const deltaSec = Math.max(1, Math.min(300, Math.round((now - lastFocusTickRef.current) / 1000)));
+        const deltaSec = Math.max(1, Math.round((now - lastFocusTickRef.current) / 1000));
         lastFocusTickRef.current = now;
 
         setFocusState((prev) => {
@@ -6416,7 +6416,7 @@ CORE MANNERISMS & ESSENCE:
       taskTitle: title || "Deep Focus Chamber",
       topicId: topicId || null,
       totalFocusedSeconds: 0,
-      sessionStartedAt: Date.now(),
+      sessionStartedAt: null,
     });
     enterFocusFullscreen();
   };
@@ -6445,6 +6445,8 @@ CORE MANNERISMS & ESSENCE:
       secondsLeft: validMins * 60,
       isRunning: false,
       isBreak: false,
+      totalFocusedSeconds: 0,
+      sessionStartedAt: null,
     }));
   };
 
@@ -6453,13 +6455,17 @@ CORE MANNERISMS & ESSENCE:
       if (prev.mode === "stopwatch") return prev;
       if (prev.mode === "timer") {
         const mins = prev.customTimerMinutes || prev.durationMinutes || 10;
-        recordFocusSession(mins * 60, prev.mode, prev.taskTitle || undefined, prev.sessionStartedAt);
-        updateProfileFirebase({
-          stars: (profile.stars || 0) + 1,
-          xp: (profile.xp || 0) + 50,
-          totalFocusMinutes: (profile.totalFocusMinutes || 0) + mins,
-        });
-        showMessage("⏩ Timer skipped — full session reward earned! +1 Star ⭐ & +50 XP");
+        if (prev.sessionStartedAt) {
+          recordFocusSession(mins * 60, prev.mode, prev.taskTitle || undefined, prev.sessionStartedAt);
+          updateProfileFirebase({
+            stars: (profile.stars || 0) + 1,
+            xp: (profile.xp || 0) + 50,
+            totalFocusMinutes: (profile.totalFocusMinutes || 0) + mins,
+          });
+          showMessage("⏩ Timer skipped — completion reward earned! +1 Star ⭐ & +50 XP");
+        } else {
+          showMessage("Start the timer before skipping to earn a reward.");
+        }
         return {
           ...prev,
           isRunning: false,
@@ -6483,7 +6489,7 @@ CORE MANNERISMS & ESSENCE:
       }
 
       const finishedMinutes = prev.mode === "deepflow" ? focusSettings.deepflow : focusSettings.pomodoro;
-      if (finishedMinutes > 0) {
+      if (finishedMinutes > 0 && prev.sessionStartedAt) {
         const starsEarned = 1;
         const xpEarned = 50;
         recordFocusSession(finishedMinutes * 60, prev.mode, prev.taskTitle || undefined, prev.sessionStartedAt);
@@ -6492,7 +6498,9 @@ CORE MANNERISMS & ESSENCE:
           xp: (profile.xp || 0) + xpEarned,
           totalFocusMinutes: (profile.totalFocusMinutes || 0) + finishedMinutes,
         });
-        showMessage(`⏩ Focus skipped — full session reward earned! +${starsEarned} Star ⭐ & +${xpEarned} XP`);
+        showMessage(`⏩ Focus skipped — completion reward earned! +${starsEarned} Star ⭐ & +${xpEarned} XP`);
+      } else {
+        showMessage("Start the focus session before skipping to earn a reward.");
       }
 
       const breakMins = prev.mode === "deepflow" ? focusSettings.break : focusSettings.break;
@@ -8508,7 +8516,33 @@ One short, electrifying sentence of raw motivation.`;
                           </div>
                         ))}
                       </div>
-                      <button onClick={() => { setFocusSettings({ pomodoro: 25, deepflow: 50, break: 5 }); switchFocusMode(focusState.mode); }} className="mt-6 w-full rounded-2xl bg-[#efc36d] px-5 py-3 text-sm font-black active:scale-[.98] transition-transform">Reset to defaults</button>
+                      <button
+                        onClick={() => {
+                          const defaults = { pomodoro: 25, deepflow: 50, break: 5 };
+                          setFocusSettings(defaults);
+                          setFocusState((prev) => {
+                            const minutes = prev.mode === "deepflow"
+                              ? defaults.deepflow
+                              : prev.mode === "pomodoro"
+                              ? defaults.pomodoro
+                              : prev.mode === "timer"
+                              ? prev.customTimerMinutes
+                              : 0;
+                            return {
+                              ...prev,
+                              durationMinutes: minutes,
+                              secondsLeft: minutes * 60,
+                              isRunning: false,
+                              isBreak: false,
+                              totalFocusedSeconds: 0,
+                              sessionStartedAt: null,
+                            };
+                          });
+                        }}
+                        className="mt-6 w-full rounded-2xl bg-[#efc36d] px-5 py-3 text-sm font-black active:scale-[.98] transition-transform"
+                      >
+                        Reset to defaults
+                      </button>
                     </div>
                   </div>
                 </div>
