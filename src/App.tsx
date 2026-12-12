@@ -1641,7 +1641,7 @@ const LongPressItem = ({ item, onDelete, children, duration = 800, t }: any) => 
 // ==========================================
 export default const renderCoachFormattedText = (rawText: string): React.ReactNode => {
   const renderInline = (line: string): React.ReactNode[] => {
-    const tokenPattern = /(\\*\\*[^*]+\\*\\*|__[^_]+__|\\*[^*]+\\*|_[^_]+_|\x60[^\x60]+\x60)/g;
+    const tokenPattern = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60)/g;
     const parts = line.split(tokenPattern).filter((part) => part.length > 0);
     return parts.map((part, index) => {
       if ((part.startsWith("**") && part.endsWith("**")) || (part.startsWith("__") && part.endsWith("__"))) {
@@ -1657,23 +1657,23 @@ export default const renderCoachFormattedText = (rawText: string): React.ReactNo
     });
   };
 
-  const lines = String(rawText || "").replace(/\\r/g, "").split("\\n");
+  const lines = String(rawText || "").replace(/\r/g, "").split("\n");
   return (
     <div className="space-y-1.5">
       {lines.map((originalLine, index) => {
         const line = originalLine.trim();
         if (!line) return <div key={index} className="h-1" />;
-        const heading = line.match(/^#{1,3}\\s+(.+)$/);
+        const heading = line.match(/^#{1,3}\s+(.+)$/);
         if (heading) {
           return <div key={index} className="font-bold text-[1.02em] pt-1">{renderInline(heading[1])}</div>;
         }
-        const bullet = line.match(/^[-*•]\\s+(.+)$/);
+        const bullet = line.match(/^[-*•]\s+(.+)$/);
         if (bullet) {
           return <div key={index} className="flex items-start gap-2 pl-1"><span className="opacity-60 mt-0.5">•</span><span className="min-w-0">{renderInline(bullet[1])}</span></div>;
         }
-        const numbered = line.match(/^\\d+[.)]\\s+(.+)$/);
+        const numbered = line.match(/^\d+[.)]\s+(.+)$/);
         if (numbered) {
-          return <div key={index} className="flex items-start gap-2 pl-1"><span className="font-semibold opacity-70">{line.match(/^\\d+/)?.[0]}.</span><span className="min-w-0">{renderInline(numbered[1])}</span></div>;
+          return <div key={index} className="flex items-start gap-2 pl-1"><span className="font-semibold opacity-70">{line.match(/^\d+/)?.[0]}.</span><span className="min-w-0">{renderInline(numbered[1])}</span></div>;
         }
         return <p key={index} className="whitespace-pre-wrap">{renderInline(line)}</p>;
       })}
