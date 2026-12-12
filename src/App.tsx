@@ -8496,26 +8496,28 @@ CORE MANNERISMS & ESSENCE:
               <div className={`apex-bottom-nav fixed bottom-0 left-0 w-full border-t z-40 overflow-hidden backdrop-blur-2xl ${t.card} border-white/10`}>
                 <div className="apex-bottom-nav-inner max-w-md sm:max-w-lg mx-auto grid grid-cols-5 px-1 py-1 sm:py-1.5 pb-[calc(env(safe-area-inset-bottom,0px)+6px)]">
                   {[
-                    { id: 'hub', icon: Trophy, label: 'HUB' },
-                    { id: 'arena', icon: Swords, label: 'ARENA', featureKey: "levelMap" },
+                    { id: 'hub', icon: Trophy, label: 'HOME', ariaLabel: 'Open Habit OS home' },
+                    { id: 'arena', icon: Swords, label: 'ARENA', ariaLabel: 'Open Level Map arena', featureKey: "levelMap" },
                     {
                       id: 'tracker',
                       icon: CheckSquare,
-                      label: 'TRACKER',
+                      label: 'TRACK',
+                      ariaLabel: 'Open Habit Tracker',
                       onClick: () => {
                         setSelectedDate(todayStr);
                         setUnlockedBlankDate(null);
                         setHabitRoute('tracker');
                       }
                     },
-                    { id: 'shop', icon: ShoppingCart, label: 'SHOP', featureKey: "rewardShop" },
-                    { id: 'analysis', icon: BarChart2, label: 'STATS', featureKey: "analytics" },
+                    { id: 'shop', icon: ShoppingCart, label: 'REWARDS', ariaLabel: 'Open Reward Shop', featureKey: "rewardShop" },
+                    { id: 'analysis', icon: BarChart2, label: 'INSIGHTS', ariaLabel: 'Open Analytics and insights', featureKey: "analytics" },
                   ].filter((tab: any) => !tab.featureKey || isFeatureEnabled(tab.featureKey)).map((tab: any) => {
                     const isActive = habitRoute === tab.id;
                     return (
                       <button
                         key={tab.id}
                         aria-current={isActive ? "page" : undefined}
+                        aria-label={tab.ariaLabel || `Open ${tab.label}`}
                         onClick={() => tab.onClick ? tab.onClick() : setHabitRoute(tab.id)}
                         className={`flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-xl transition-all duration-200 tap-effect ${
                           isActive
@@ -8670,16 +8672,17 @@ CORE MANNERISMS & ESSENCE:
               <div className={`apex-bottom-nav fixed bottom-0 left-0 w-full border-t z-40 overflow-hidden backdrop-blur-2xl ${t.card} border-white/10`}>
                 <div className="apex-bottom-nav-inner max-w-md sm:max-w-xl mx-auto grid grid-cols-6 px-1 py-1 sm:py-1.5 pb-[calc(env(safe-area-inset-bottom,0px)+6px)]">
                   {[
-                    { id: 'dashboard', icon: CalendarIcon, label: 'MISSION' },
-                    { id: 'study', icon: Activity, label: 'QUEUE' },
-                    { id: 'history', icon: History, label: 'HISTORY' },
-                    { id: 'wisdom', icon: Folder, label: 'WISDOM' },
-                    { id: 'vault', icon: BrainCircuit, label: 'DUMP' },
-                    { id: 'urge', icon: ShieldAlert, label: 'URGE' }
+                    { id: 'dashboard', icon: CalendarIcon, label: 'TODAY', ariaLabel: 'Open Second Brain daily mission' },
+                    { id: 'study', icon: Activity, label: 'QUEUE', ariaLabel: 'Open study queue' },
+                    { id: 'history', icon: History, label: 'HISTORY', ariaLabel: 'Open study history and revisions' },
+                    { id: 'wisdom', icon: Folder, label: 'WISDOM', ariaLabel: 'Open saved wisdom' },
+                    { id: 'vault', icon: BrainCircuit, label: 'NOTES', ariaLabel: 'Open knowledge notes and vault' },
+                    { id: 'urge', icon: ShieldAlert, label: 'URGE HELP', ariaLabel: 'Open Urge Interceptor support' }
                   ].filter((tab: any) => tab.id !== 'urge' || isFeatureEnabled("urgeInterceptor")).map((tab: any) => (
                     <button
                       key={tab.id}
                       aria-current={brainTab === tab.id ? "page" : undefined}
+                      aria-label={tab.ariaLabel || `Open ${tab.label}`}
                       onClick={() => setBrainTab(tab.id)}
                       className={`flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 rounded-xl transition-all duration-200 tap-effect ${
                         brainTab === tab.id
