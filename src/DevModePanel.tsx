@@ -74,6 +74,7 @@ export default function DevModePanel(props: Props) {
           reasonForO: "Generated sample data for testing.",
           summary: "Dev Mode sample entry.",
           star: mode === "perfect",
+          shieldChecked: true,
           _devGenerated: true
         };
       }
