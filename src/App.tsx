@@ -1641,10 +1641,10 @@ const LongPressItem = ({ item, onDelete, children, duration = 800, t }: any) => 
 // ==========================================
 export default const renderCoachFormattedText = (rawText: string): React.ReactNode => {
   const renderInline = (line: string): React.ReactNode[] => {
-    const tokenPattern = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60)/g;
+    const tokenPattern = /(\*{3}[^*]+\*{3}|\*{2}[^*]+\*{2}|__[^_]+__|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60)/g;
     const parts = line.split(tokenPattern).filter((part) => part.length > 0);
     return parts.map((part, index) => {
-      if ((part.startsWith("**") && part.endsWith("**")) || (part.startsWith("__") && part.endsWith("__"))) {
+      if ((part.startsWith("***") && part.endsWith("***")) || (part.startsWith("___") && part.endsWith("___"))) {\n        return <strong key={index} className="font-bold italic">{part.slice(3, -3)}</strong>;\n      }\n      if ((part.startsWith("**") && part.endsWith("**")) || (part.startsWith("__") && part.endsWith("__"))) {
         return <strong key={index} className="font-bold">{part.slice(2, -2)}</strong>;
       }
       if ((part.startsWith("*") && part.endsWith("*")) || (part.startsWith("_") && part.endsWith("_"))) {
@@ -1653,7 +1653,7 @@ export default const renderCoachFormattedText = (rawText: string): React.ReactNo
       if (part.startsWith("`") && part.endsWith("`")) {
         return <code key={index} className="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono text-[0.92em]">{part.slice(1, -1)}</code>;
       }
-      return <React.Fragment key={index}>{part}</React.Fragment>;
+      const cleaned = part.replace(/\\*{1,3}/g, "").replace(/_{1,3}/g, "");\n      return <React.Fragment key={index}>{cleaned}</React.Fragment>;
     });
   };
 
