@@ -3237,6 +3237,14 @@ export default function App() {
     });
   };
 
+  const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[char] || char));
+
   const downloadExport = () => {
     const filteredDates = getFilteredDates();
     if (filteredDates.length === 0) { showMessage("No records found for this date range."); return; }
@@ -3278,7 +3286,7 @@ export default function App() {
         const status = data.tasks?.[task.id];
         if (status) {
           hasTasks = true;
-          htmlContent += `<li><span class="${status === "X" ? "win" : "loss"}">${status === "X" ? "✅ [WIN]" : "❌ [LOSS]"}</span> - <strong>${task.title}</strong></li>`;
+          htmlContent += `<li><span class="${status === "X" ? "win" : "loss"}">${status === "X" ? "✅ [WIN]" : "❌ [LOSS]"}</span> - <strong>${escapeHtml(task.title)}</strong></li>`;
           if (status === "O") allX = false;
         }
       });
@@ -3286,10 +3294,10 @@ export default function App() {
 
       if (hasTasks) {
         if (allX) htmlContent += `<div class="perfect">🔥 PERFECT DAY Achieved</div>`;
-        else htmlContent += `<div class="reason"><strong>⚠️ Failure Reason:</strong> ${data.reasonForO || "No reason provided."}</div>`;
+        else htmlContent += `<div class="reason"><strong>⚠️ Failure Reason:</strong> ${escapeHtml(data.reasonForO || "No reason provided.")}</div>`;
       }
       if (data.star) htmlContent += `<div class="star">⭐ WILLPOWER STAR AWARDED</div>`;
-      if (data.summary) htmlContent += `<div class="summary"><strong>📖 Personal Diary:</strong><br/>${data.summary.replace(/\n/g, "<br/>")}</div>`;
+      if (data.summary) htmlContent += `<div class="summary"><strong>📖 Personal Diary:</strong><br/>${escapeHtml(data.summary).replace(/\n/g, "<br/>")}</div>`;
       htmlContent += `</div>`;
     });
 
