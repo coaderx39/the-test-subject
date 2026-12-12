@@ -1962,6 +1962,8 @@ export default function App() {
         const dataMap = { ...prev };
         let changed = false;
         snapshot.forEach((docSnap: any) => {
+          // Keep local Dev Mode scenarios isolated from incoming cloud snapshots.
+          if (dataMap[docSnap.id]?._devGenerated) return;
           if (!dataMap[docSnap.id] || JSON.stringify(dataMap[docSnap.id]) !== JSON.stringify(docSnap.data())) {
             dataMap[docSnap.id] = docSnap.data();
             changed = true;
@@ -2661,7 +2663,10 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    await persistCloudDocument("tracker_data", dateStr, merged);
+    // Generated Dev Mode records are local test fixtures, never cloud data.
+    if (!merged._devGenerated) {
+      await persistCloudDocument("tracker_data", dateStr, merged);
+    }
   };
 
   const saveDayData = async (dateStr: string, tasks: any, reason?: string, summary?: string, star?: boolean, snapshot?: any, extraFlags?: any) => {
@@ -2682,7 +2687,10 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    await persistCloudDocument("tracker_data", dateStr, updatedDay);
+    // Preserve the local-only boundary if a generated test record is edited.
+    if (!updatedDay._devGenerated) {
+      await persistCloudDocument("tracker_data", dateStr, updatedDay);
+    }
   };
 
 
