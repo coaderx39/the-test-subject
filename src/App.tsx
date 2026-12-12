@@ -3897,7 +3897,7 @@ CORE MANNERISMS & ESSENCE:
     if (!text || isKrishnaTyping) return;
 
     if (!profile.geminiKey) {
-      showMessage("Please add your Gemini API key in Settings first.");
+      showMessage("Please add your AI provider key in Settings first.");
       setHabitRoute("settings");
       setAppMode("habit");
       return;
@@ -4201,7 +4201,7 @@ Rules:
     setUrgeQuotes(defQuotes);
     if (profile.geminiKey) {
       try {
-        const prompt = "Generate exactly 10 short, brutal motivational sentences (max 15 words) to stop streak break. Output JSON array of strings: [\"s1\", \"s2\"]";
+        const prompt = "Generate 8 original, supportive but powerful motivational reminders for someone pausing before an impulsive choice. Each should be clear, encouraging, no more than 18 words, and never shame the reader. Return a JSON array of strings.";
         const rawJson = await callGeminiApi(
           profile.geminiKey,
           [{ role: "user", parts: [{ text: prompt }] }],
@@ -5641,7 +5641,6 @@ Rules:
   useEffect(() => {
     if (!profile.geminiKey || brain.dailyThought?.date === todayStr || dailyThoughtRequestRef.current === todayStr) return;
     dailyThoughtRequestRef.current = todayStr;
-    let cancelled = false;
     const generateDailyThought = async () => {
       setIsGeneratingDailyThought(true);
       try {
@@ -5649,17 +5648,16 @@ Rules:
         const prompt = "Create one original, memorable life lesson for today. Make it practical, thoughtful, balanced and easy for a student to understand. Avoid clichés and do not repeat these recent lessons: " + JSON.stringify(recentThoughts) + ". Return only 1–2 short sentences, maximum 35 words.";
         const generated = await callGeminiApi(profile.geminiKey, [{ role: "user", parts: [{ text: prompt }] }], "Write one fresh, original life lesson. Return plain text only.", false);
         const cleanThought = String(generated || "").replace(/^["\u201c\u201d]+|["\u201c\u201d]+$/g, "").trim();
-        if (!cancelled && cleanThought) {
+        if (cleanThought) {
           await updateBrainFirebase({ dailyThought: { date: todayStr, text: cleanThought }, dailyThoughtHistory: [...recentThoughts, cleanThought].slice(-30) });
         }
       } catch (error) {
         console.warn("Daily lesson generation unavailable:", error);
       } finally {
-        if (!cancelled) setIsGeneratingDailyThought(false);
+        setIsGeneratingDailyThought(false);
       }
     };
     generateDailyThought();
-    return () => { cancelled = true; };
   }, [todayStr, profile.geminiKey, brain.dailyThought?.date]);
   const renderBrainDashboard = () => {
     const remainingChapters = brain.stagingTopics.length;
@@ -6545,7 +6543,7 @@ Rules:
   const renderBrainUrge = () => (
     <div className="apex-screen apex-screen--urge space-y-8 sm:space-y-10 pb-20 pt-4 text-center max-w-md mx-auto animate-in fade-in duration-300">
       <h2 className={`text-xl sm:text-2xl font-black uppercase tracking-widest flex justify-center items-center gap-2 sm:gap-3 ${t.textMain} ${t.fontHeading}`}><ShieldAlert className={`${t.textAccent} stroke-[3]`} size={28} /> Urge support</h2>
-      <p className={`font-black uppercase tracking-widest text-[9px] sm:text-[10px] px-4 sm:px-8 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Use this short pause when you feel pulled away from your goals. Take 90 seconds, breathe, and choose your next step.</p>
+      <p className={`font-black uppercase tracking-widest text-[9px] sm:text-[10px] px-4 sm:px-8 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Use this short pause when you feel distracted or pressured. Breathe, reset, and choose your next step.</p>
 
       {!isUrgeActive ? (
         <div className="w-full space-y-5 mt-8">
@@ -6934,7 +6932,7 @@ Rules:
   // ==========================================
   const generateWeeklyAiReview = async () => {
     if (!profile.geminiKey) {
-      showMessage("Please add your Gemini API Key in Settings to generate AI Performance Reviews.");
+      showMessage("Please add your AI provider key in Settings to generate your weekly review.");
       setHabitRoute("settings");
       return;
     }
@@ -8768,7 +8766,7 @@ Rules:
                     { id: 'history', icon: History, label: 'HISTORY', ariaLabel: 'Open study history and revisions' },
                     { id: 'wisdom', icon: Folder, label: 'LEARNINGS', ariaLabel: 'Open saved learnings' },
                     { id: 'vault', icon: BrainCircuit, label: 'NOTES', ariaLabel: 'Open knowledge notes and vault' },
-                    { id: 'urge', icon: ShieldAlert, label: 'URGE HELP', ariaLabel: 'Open Urge support' }
+                    { id: 'urge', icon: ShieldAlert, label: 'URGE', ariaLabel: 'Open Urge support' }
                   ].filter((tab: any) => tab.id !== 'urge' || isFeatureEnabled("urgeInterceptor")).map((tab: any) => (
                     <button
                       key={tab.id}
