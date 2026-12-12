@@ -7021,16 +7021,22 @@ CORE MANNERISMS & ESSENCE:
 
       const freshTracker: Record<string, any> = {};
 
-      // 2. Wipe LocalStorage completely and re-seed clean defaults
-      localStorage.clear();
-      try {
-        localStorage.setItem("apex_profile_v5", JSON.stringify(freshProfile));
-        localStorage.setItem("apex_brain_v5", JSON.stringify(freshBrain));
-        localStorage.setItem("apex_krishna_v5", JSON.stringify(freshKrishna));
-        localStorage.setItem("apex_tracker_v5", JSON.stringify(freshTracker));
-      } catch (e) {
-        console.warn("Storage reset write error:", e);
-      }
+      // 2. Reset only Apex-owned browser storage; preserve unrelated data on this origin.
+      [
+        "apex_profile_v5",
+        "apex_brain_v5",
+        "apex_krishna_v5",
+        "apex_tracker_v5",
+        "apex_focus_sessions_v1",
+        "apex_notifications_dispatched_v1",
+        "apexMindData_Final_V4",
+      ].forEach((key) => localStorage.removeItem(key));
+
+      localStorage.setItem("apex_profile_v5", JSON.stringify(freshProfile));
+      localStorage.setItem("apex_brain_v5", JSON.stringify(freshBrain));
+      localStorage.setItem("apex_krishna_v5", JSON.stringify(freshKrishna));
+      localStorage.setItem("apex_tracker_v5", JSON.stringify(freshTracker));
+      localStorage.setItem("apex_focus_sessions_v1", JSON.stringify([]));
 
       // 3. Wipe Firestore Cloud Documents if user is connected
       if (user && db) {
@@ -7038,13 +7044,9 @@ CORE MANNERISMS & ESSENCE:
         await setDoc(doc(db, "artifacts", appId, "users", user.uid, "second_brain", "data"), freshBrain);
         await setDoc(doc(db, "artifacts", appId, "users", user.uid, "my_krishna", "data"), freshKrishna);
 
-        try {
-          const trackerSnap = await getDocs(collection(db, "artifacts", appId, "users", user.uid, "tracker_data"));
-          const deletePromises = trackerSnap.docs.map((d) => deleteDoc(d.ref));
-          await Promise.all(deletePromises);
-        } catch (err) {
-          console.warn("Error wiping tracker collection in Firestore:", err);
-        }
+        const trackerSnap = await getDocs(collection(db, "artifacts", appId, "users", user.uid, "tracker_data"));
+        const deletePromises = trackerSnap.docs.map((d) => deleteDoc(d.ref));
+        await Promise.all(deletePromises);
       }
 
       // 4. Reset in-memory React states immediately
