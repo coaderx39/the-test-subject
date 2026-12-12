@@ -3095,9 +3095,17 @@ export default function App() {
       }
       if (countStudy && data.tasks.t2 === "X") study++; else countStudy = false;
       if (countTrigger && data.tasks.t4 === "X") trigger++; else countTrigger = false;
-      const activeListCount = (data.taskSnapshot || profile.customTasks || DEFAULT_TASKS).length;
-      const vals = Object.values(data.tasks);
-      if (countPerfect && vals.length >= activeListCount && vals.every((v) => v === "X")) perfect++; else countPerfect = false;
+      const historicalTasks = Array.isArray(data.taskSnapshot) && data.taskSnapshot.length > 0 ? data.taskSnapshot : null;
+      if (countPerfect) {
+        if (!historicalTasks) {
+          // The original task list is unknown; never infer a historical perfect day from today's tasks.
+          countPerfect = false;
+        } else if (historicalTasks.every((task: any) => data.tasks[task.id] === "X")) {
+          perfect++;
+        } else {
+          countPerfect = false;
+        }
+      }
       if (!countStudy && !countTrigger && !countPerfect) break;
       d.setDate(d.getDate() - 1);
     }
@@ -3113,11 +3121,13 @@ export default function App() {
     let d = new Date(todayStr + "T00:00:00"); d.setDate(d.getDate() - offset * 7);
     for (let i = 0; i < 7; i++) {
       const dStr = formatDate(d); const dayData = trackerData[dStr];
-      let xCount = 0; const snapshotUsed = dayData?.taskSnapshot || profile.customTasks || DEFAULT_TASKS;
-      let total = snapshotUsed.length;
-      if (dayData && dayData.tasks) xCount = Object.values(dayData.tasks).filter((v) => v === "X").length;
-      const isCompleted = dayData && dayData.tasks && Object.keys(dayData.tasks).length > 0;
-      dataPoints.unshift({ date: dStr, label: d.toLocaleDateString("en-US", { weekday: "short" }), percent: isCompleted ? Math.round((xCount / total) * 100) : 0, xCount, total, perfect: isCompleted && xCount === total, failed: isCompleted && Object.values(dayData.tasks).includes("O") });
+      const historicalTasks = Array.isArray(dayData?.taskSnapshot) && dayData.taskSnapshot.length > 0 ? dayData.taskSnapshot : null;
+      const isCompleted = !!(dayData && dayData.tasks && Object.keys(dayData.tasks).length > 0);
+      const xCount = isCompleted ? Object.values(dayData.tasks).filter((v) => v === "X").length : 0;
+      const total = historicalTasks ? historicalTasks.length : 0;
+      const percent = isCompleted && historicalTasks && total > 0 ? Math.round((xCount / total) * 100) : null;
+      const perfect = isCompleted && !!historicalTasks && historicalTasks.every((task: any) => dayData.tasks[task.id] === "X");
+      dataPoints.unshift({ date: dStr, label: d.toLocaleDateString("en-US", { weekday: "short" }), percent, xCount, total, perfect, failed: isCompleted && Object.values(dayData.tasks).includes("O") });
       d.setDate(d.getDate() - 1);
     }
     return dataPoints;
@@ -4697,8 +4707,8 @@ CORE MANNERISMS & ESSENCE:
       d.setDate(d.getDate() - i);
       const dStr = formatDate(d);
       const data = trackerData[dStr];
-      const activeTasks = data?.taskSnapshot || profile.customTasks || DEFAULT_TASKS;
-      const total = activeTasks.length;
+      const historicalTasks = Array.isArray(data?.taskSnapshot) && data.taskSnapshot.length > 0 ? data.taskSnapshot : null;
+      const total = historicalTasks ? historicalTasks.length : 0;
 
       let xCount = 0;
       let oCount = 0;
@@ -4711,13 +4721,15 @@ CORE MANNERISMS & ESSENCE:
         xCount = vals.filter((v) => v === "X").length;
         oCount = vals.filter((v) => v === "O").length;
         totalWinsCount += xCount;
-        totalTasksEvaluated += total;
-        if (xCount === total && oCount === 0) totalPerfectDays++;
+        if (historicalTasks && total > 0) {
+          totalTasksEvaluated += total;
+          if (historicalTasks.every((task: any) => data.tasks[task.id] === "X")) totalPerfectDays++;
+        }
       }
 
-      const score = total > 0 && isLogged ? Math.round((xCount / total) * 100) : 0;
-      const isPerfect = isLogged && xCount === total && oCount === 0;
-      const isFailed = isLogged && (oCount > 0 || (xCount < total && xCount > 0));
+      const score = total > 0 && isLogged && historicalTasks ? Math.round((xCount / total) * 100) : null;
+      const isPerfect = isLogged && !!historicalTasks && historicalTasks.every((task: any) => data.tasks[task.id] === "X");
+      const isFailed = isLogged && (oCount > 0 || (score !== null && xCount < total && xCount > 0));
       const hasShield = data?.shieldProtected;
 
       heatmapDays.push({
@@ -4970,7 +4982,7 @@ CORE MANNERISMS & ESSENCE:
                       )}
                     </div>
                     <p className="text-xs text-slate-300">
-                      Score: <strong className={hoveredHeatmapDay.score === 100 ? "text-emerald-400" : hoveredHeatmapDay.score >= 50 ? "text-amber-300" : "text-rose-400"}>{hoveredHeatmapDay.score}%</strong> • Wins: <strong>{hoveredHeatmapDay.xCount} / {hoveredHeatmapDay.total}</strong> Tasks
+                      Score: <strong className={hoveredHeatmapDay.score === 100 ? "text-emerald-400" : hoveredHeatmapDay.score >= 50 ? "text-amber-300" : "text-rose-400"}>{hoveredHeatmapDay.score === null ? "Unknown" : hoveredHeatmapDay.score + "%"} </strong> • Wins: <strong>{hoveredHeatmapDay.xCount} / {hoveredHeatmapDay.total || "—"}</strong> Tasks
                     </p>
                     {hoveredHeatmapDay.note && (
                       <p className="text-[11px] text-slate-400 italic line-clamp-1">
@@ -5036,12 +5048,12 @@ CORE MANNERISMS & ESSENCE:
                     <div key={i} className="flex flex-col items-center w-full group relative h-full justify-end">
                       <div className={`opacity-0 group-hover:opacity-100 absolute bottom-[calc(100%+12px)] p-2.5 rounded-xl border pointer-events-none transition-all z-20 whitespace-nowrap shadow-2xl text-[9px] sm:text-xs ${t.cardInner} ${t.textMain} ${t.borderAccent}`}>
                         <span className="block font-black text-center mb-1 border-b border-current opacity-60 pb-1">{day.date}</span>
-                        <span className="font-bold">Score: {day.percent}%</span><br />
+                        <span className="font-bold">Score: {day.percent === null ? "Unknown" : day.percent + "%"}</span><br />
                         <span className="text-[9px] opacity-80">Wins: {day.xCount} / {day.total} tasks</span>
                       </div>
-                      <span className={`text-[9px] sm:text-xs mb-2 font-black ${t.textMuted}`}>{day.percent}%</span>
+                      <span className={`text-[9px] sm:text-xs mb-2 font-black ${t.textMuted}`}>{day.percent === null ? "—" : day.percent + "%"}</span>
                       <div className={`w-full max-w-[32px] sm:max-w-[48px] rounded-t-2xl relative flex justify-end flex-col overflow-hidden h-[80%] border-b-2 ${t.borderAccent} ${t.cardInner}`}>
-                        <div className={`w-full rounded-t-2xl transition-all duration-700 ease-out ${barColor}`} style={{ height: `${day.percent}%`, minHeight: day.percent > 0 ? "6px" : "0" }}></div>
+                        <div className={`w-full rounded-t-2xl transition-all duration-700 ease-out ${barColor}`} style={{ height: `${day.percent ?? 0}%`, minHeight: day.percent !== null && day.percent > 0 ? "6px" : "0" }}></div>
                       </div>
                       <span className={`text-[8px] sm:text-xs mt-2.5 sm:mt-3 font-black uppercase tracking-widest ${day.date === todayStr ? t.badge + " px-2 py-0.5 rounded-full" : t.textMuted}`}>{day.label}</span>
                     </div>
