@@ -5877,20 +5877,19 @@ CORE MANNERISMS & ESSENCE:
             {brain.syllabusCategories.map((cat: any) => {
               const isSelected = selectedSyllabusCat === cat;
               return (
-                <div
-                  key={cat}
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isSelected}
-                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedSyllabusCat(cat); } }}
-                  onClick={() => setSelectedSyllabusCat(cat)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] sm:text-xs font-black uppercase tracking-wider rounded-xl transition-all border cursor-pointer shrink-0 tap-effect focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                    isSelected
-                      ? `${t.btnPrimary} shadow-md scale-105`
-                      : `${t.cardInner} ${t.textMain} hover:${t.borderAccent}`
-                  }`}
-                >
-                  <span>{cat}</span>
+                <div key={cat} className="flex items-center gap-1 rounded-xl border shrink-0">
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedSyllabusCat(cat)}
+                    className={`px-3 py-1.5 text-[9px] sm:text-xs font-bold uppercase tracking-wide rounded-xl transition-all tap-effect focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                      isSelected
+                        ? `${t.btnPrimary} shadow-sm`
+                        : `${t.cardInner} ${t.textMain} hover:${t.borderAccent}`
+                    }`}
+                  >
+                    {cat}
+                  </button>
                   {cat !== "Raw Backlog" && (
                     <button
                       onClick={(e) => {
@@ -5898,7 +5897,8 @@ CORE MANNERISMS & ESSENCE:
                         handleDeleteSyllabusCategory(cat);
                       }}
                       className="hover:text-red-400 p-0.5 transition-colors"
-                      title="Delete Tag"
+                      title={`Delete ${cat} category`}
+                      aria-label={`Delete ${cat} category`}
                     >
                       <Trash2 size={11} />
                     </button>
@@ -8937,7 +8937,7 @@ CORE MANNERISMS & ESSENCE:
                     <div className="flex justify-center mb-4">
                       <div className="flex rounded-full bg-[#f9ead0]/80 p-1 border border-white/70 overflow-x-auto">
                         {(["day", "week", "month", "year"] as const).map((range) => (
-                          <button key={range} onClick={() => setFocusStatsRange(range)} className={"min-w-[74px] rounded-full px-4 py-2 text-sm font-bold " + (focusStatsRange === range ? "bg-[#efd09a] shadow-sm" : "text-[#7e6e57]")}>{range[0].toUpperCase() + range.slice(1)}</button>
+                          <button key={range} type="button" aria-pressed={focusStatsRange === range} onClick={() => setFocusStatsRange(range)} className={"min-w-[74px] rounded-full px-4 py-2 text-sm font-bold " + (focusStatsRange === range ? "bg-[#efd09a] shadow-sm" : "text-[#7e6e57]")}>{range[0].toUpperCase() + range.slice(1)}</button>
                         ))}
                       </div>
                     </div>
