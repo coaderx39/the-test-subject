@@ -5280,7 +5280,8 @@ CORE MANNERISMS & ESSENCE:
   // ==========================================
   const renderBrainDashboard = () => {
     const remainingChapters = brain.stagingTopics.length;
-    const pace = remainingChapters > 0 ? brain.globalDeadlineDays / remainingChapters : 0;
+    const deadlineDays = Math.max(1, Number(brain.globalDeadlineDays) || 1);
+    const pace = remainingChapters > 0 ? remainingChapters / deadlineDays : 0;
 
     let paceStatus = { text: "ON TRACK", color: t.textMain };
     if (pace < 1 && remainingChapters > 0) paceStatus = { text: "DANGER", color: "text-red-500" };
