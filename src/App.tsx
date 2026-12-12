@@ -1845,6 +1845,9 @@ export default function App() {
   const [currentQuoteIndex, setCurrentQuoteIndex] = useState(0);
   const [oracleQuery, setOracleQuery] = useState("");
   const [oracleResponse, setOracleResponse] = useState("");
+  const [isGeneratingDailyThought, setIsGeneratingDailyThought] = useState(false);
+  const dailyThoughtRequestRef = useRef<string>("");
+  const [urgeDuration, setUrgeDuration] = useState(90);
   const [isOracleThinking, setIsOracleThinking] = useState(false);
   const [draggedItemIndex, setDraggedItemIndex] = useState(null);
   const [isNightShiftOpen, setIsNightShiftOpen] = useState(false);
@@ -3447,7 +3450,7 @@ export default function App() {
             errMsg.toLowerCase().includes("api key not valid") ||
             response.status === 401
           ) {
-            throw new Error("Invalid API key. Please verify your Google Gemini API key in Command Center.");
+            throw new Error("Invalid API key. Please verify your AI provider key in Settings.");
           }
 
           // If systemInstruction or generationConfig was rejected, try fallback with inline instruction
@@ -3500,7 +3503,7 @@ export default function App() {
     const question = chatInput.trim();
     if (!question || isTyping) return;
     if (!profile.geminiKey) {
-      showMessage("Please add your Gemini API Key in Command Center first.");
+      showMessage("Please add your AI provider key in Settings first.");
       setHabitRoute("settings");
       return;
     }
@@ -4115,7 +4118,7 @@ CORE MANNERISMS & ESSENCE:
   const handleAskOracle = async (querySource: "wisdom" | "vault") => {
     const question = oracleQuery.trim();
     if (!profile.geminiKey) {
-      setOracleResponse("Add your Gemini API key in Settings to use the Oracle.");
+      setOracleResponse("Add your AI provider key in Settings to use the Oracle.");
       return;
     }
     if (!question) return;
@@ -4130,7 +4133,7 @@ CORE MANNERISMS & ESSENCE:
     if (!knowledgeBase.trim()) {
       setOracleResponse(querySource === "vault"
         ? "Your saved notes are empty. Add a note first, then ask the Oracle to search them."
-        : "Your wisdom collection is empty. Save a wisdom note first, then ask the Oracle.");
+        : "You haven't saved any learnings yet. Add one first, then ask the Oracle.");
       return;
     }
 
@@ -4176,18 +4179,18 @@ Rules:
     return () => clearInterval(timer);
   }, [isUrgeActive, urgeTimer]);
 
-  // Urge Quote Rotation (Rotates every 7 seconds smoothly)
+  // Urge Quote Rotation (Each message stays visible for a readable 6 seconds)
   useEffect(() => {
     if (!isUrgeActive || urgeQuotes.length === 0) return;
     const quoteInterval = setInterval(() => {
       setCurrentQuoteIndex((prev) => (prev + 1) % urgeQuotes.length);
-    }, 7000);
+    }, 6000);
     return () => clearInterval(quoteInterval);
   }, [isUrgeActive, urgeQuotes.length]);
 
   const triggerUrgeInterceptor = async () => {
     setIsUrgeActive(true);
-    setUrgeTimer(90);
+    setUrgeTimer(urgeDuration);
     setCurrentQuoteIndex(0);
     const defQuotes = [
       "Don't trade long-term goals for cheap dopamine. Breathe.",
@@ -5634,6 +5637,30 @@ Rules:
   // ==========================================
   // BRAIN RENDERERS (STYLED WITH MODERN THEMES & GLASSMORPHISM)
   // ==========================================
+  // Generate and cloud-save one fresh AI life lesson per calendar day.
+  useEffect(() => {
+    if (!profile.geminiKey || brain.dailyThought?.date === todayStr || dailyThoughtRequestRef.current === todayStr) return;
+    dailyThoughtRequestRef.current = todayStr;
+    let cancelled = false;
+    const generateDailyThought = async () => {
+      setIsGeneratingDailyThought(true);
+      try {
+        const recentThoughts = Array.isArray(brain.dailyThoughtHistory) ? brain.dailyThoughtHistory.slice(-30) : [];
+        const prompt = "Create one original, memorable life lesson for today. Make it practical, thoughtful, balanced and easy for a student to understand. Avoid clichés and do not repeat these recent lessons: " + JSON.stringify(recentThoughts) + ". Return only 1–2 short sentences, maximum 35 words.";
+        const generated = await callGeminiApi(profile.geminiKey, [{ role: "user", parts: [{ text: prompt }] }], "Write one fresh, original life lesson. Return plain text only.", false);
+        const cleanThought = String(generated || "").replace(/^["\u201c\u201d]+|["\u201c\u201d]+$/g, "").trim();
+        if (!cancelled && cleanThought) {
+          await updateBrainFirebase({ dailyThought: { date: todayStr, text: cleanThought }, dailyThoughtHistory: [...recentThoughts, cleanThought].slice(-30) });
+        }
+      } catch (error) {
+        console.warn("Daily lesson generation unavailable:", error);
+      } finally {
+        if (!cancelled) setIsGeneratingDailyThought(false);
+      }
+    };
+    generateDailyThought();
+    return () => { cancelled = true; };
+  }, [todayStr, profile.geminiKey, brain.dailyThought?.date]);
   const renderBrainDashboard = () => {
     const remainingChapters = brain.stagingTopics.length;
     const deadlineDays = Math.max(1, Number(brain.globalDeadlineDays) || 1);
@@ -5654,7 +5681,9 @@ Rules:
     });
 
     const todaysCustomMissions = brain.customMissions.filter((m: any) => m.targetDate <= todayStr && !m.completed);
-    const quoteOfTheDay = MORNING_QUOTES[new Date().getDate() % MORNING_QUOTES.length];
+    const thoughtDate = new Date(todayStr + "T00:00:00");
+    const fallbackThoughtIndex = Math.abs(thoughtDate.getDate() + thoughtDate.getMonth() * 31 + thoughtDate.getFullYear()) % MORNING_QUOTES.length;
+    const quoteOfTheDay = brain.dailyThought?.date === todayStr && brain.dailyThought?.text ? brain.dailyThought.text : MORNING_QUOTES[fallbackThoughtIndex];
 
     return (
       <div className="apex-screen apex-screen--brain-home apex-brain-layout space-y-6 sm:space-y-8 pb-20 animate-in fade-in duration-300 max-w-4xl mx-auto">
@@ -5663,7 +5692,7 @@ Rules:
         <div className={`apex-brain-quote p-5 sm:p-7 rounded-3xl relative overflow-hidden shadow-2xl border ${t.cardInner} ${t.borderAccent} hover-lift`}>
           <div className="flex items-center gap-2 mb-3">
             <span className={`text-[10px] sm:text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${t.badge} flex items-center gap-1.5`}>
-              <Zap size={13} className="animate-pulse" /> A thought for today
+              <Zap size={13} className="animate-pulse" /> {isGeneratingDailyThought ? "Creating today’s lesson…" : "A fresh lesson for today"}
             </span>
           </div>
           <p className={`text-lg sm:text-2xl font-black uppercase tracking-tight leading-snug ${t.textMain} ${t.fontHeading}`}>
@@ -5724,7 +5753,7 @@ Rules:
                   title="Move this chapter into your study queue"
                 >
                   <CheckCircle2 size={18} className="shrink-0" />
-                  <span className="text-center leading-tight">Move to study queue</span>
+                  <span className="text-center leading-tight">Move to revision</span>
                 </button>
               </div>
             </div>
@@ -5760,7 +5789,7 @@ Rules:
                     onClick={() => setIsScheduleModalOpen(true)}
                     className="text-amber-300 font-black uppercase hover:underline tap-effect"
                   >
-                    + Add Class
+                    
                   </button>
                 </div>
               ) : (
@@ -6086,7 +6115,7 @@ Rules:
         </h3>
         {brain.masteredTopics.length === 0 ? (
           <div className={`text-center py-10 sm:py-12 rounded-2xl border-2 border-dashed font-black uppercase tracking-widest text-xs sm:text-sm ${t.cardInner} ${t.textMuted} border-current/20`}>
-            No completed chapters yet. Finish your revision cycle to see them here.
+            <div className="flex flex-col items-center justify-center gap-2.5 px-4"><Trophy size={26} className="opacity-60" /><span className="block text-sm font-black normal-case tracking-normal">No completed chapters yet</span><span className="block text-[10px] sm:text-xs font-medium normal-case tracking-normal opacity-80">Chapters you finish will appear here.</span></div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
@@ -6149,16 +6178,16 @@ Rules:
       <div className="space-y-6 sm:space-y-8 pb-20 animate-in fade-in duration-300 max-w-4xl mx-auto">
         <div className={`p-5 sm:p-7 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
           <h3 className={`font-black uppercase tracking-widest mb-2 sm:mb-3 flex items-center gap-2 text-xs sm:text-sm border-b pb-3 ${t.textAccent} ${t.fontHeading} ${t.borderAccent}`}><Sparkles size={16} /> ASK THE ORACLE</h3>
-          <p className={`text-[9px] sm:text-[10px] font-bold tracking-widest uppercase mb-3 sm:mb-4 ${t.textMuted}`}>Query your Second Brain knowledge base with Gemini AI.</p>
+          <p className={`text-[9px] sm:text-[10px] font-bold tracking-widest uppercase mb-3 sm:mb-4 ${t.textMuted}`}>Ask a question about your saved learnings and get an answer from your notes.</p>
           <div className="flex gap-2.5">
-            <input type="text" value={oracleQuery} onChange={(e) => setOracleQuery(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleAskOracle('wisdom')} placeholder="Ask a question about your saved wisdom..." className={`flex-1 min-w-0 px-4 py-3 text-sm rounded-2xl outline-none transition-colors ${t.input}`} />
+            <input type="text" value={oracleQuery} onChange={(e) => setOracleQuery(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleAskOracle('wisdom')} placeholder="Ask a question about your saved learnings..." className={`flex-1 min-w-0 px-4 py-3 text-sm rounded-2xl outline-none transition-colors ${t.input}`} />
             <button onClick={() => handleAskOracle('wisdom')} disabled={isOracleThinking} className={`px-5 font-black uppercase rounded-2xl tap-effect disabled:opacity-50 flex items-center justify-center ${t.btnPrimary}`}>{isOracleThinking ? <Circle size={18} className="animate-pulse stroke-[4]" /> : <Send size={18} className="stroke-[3]" />}</button>
           </div>
           {oracleResponse && <div className={`mt-4 sm:mt-5 p-4 sm:p-5 rounded-2xl border-l-4 shadow-lg ${t.cardInner} ${t.borderAccent}`}><p className={`text-xs sm:text-sm font-bold leading-relaxed ${t.textMain}`}>{oracleResponse}</p></div>}
         </div>
 
         <div className={`p-5 sm:p-7 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
-          <h3 className={`font-black uppercase tracking-widest mb-5 sm:mb-6 flex items-center gap-2 text-xs sm:text-sm border-b pb-3 ${t.textMain} ${t.fontHeading} ${t.borderAccent}`}><Folder size={16} className={t.textAccent} /> WISDOM FOLDERS</h3>
+          <h3 className={`font-black uppercase tracking-widest mb-5 sm:mb-6 flex items-center gap-2 text-xs sm:text-sm border-b pb-3 ${t.textMain} ${t.fontHeading} ${t.borderAccent}`}><Folder size={16} className={t.textAccent} /> LEARNING FOLDERS</h3>
           <div className="flex gap-2.5 mb-6 sm:mb-8">
             <input type="text" value={newWisdomCat} onChange={(e) => setNewWisdomCat(e.target.value)} placeholder="NEW FOLDER NAME..." className={`flex-1 min-w-0 px-4 py-3 text-sm rounded-2xl outline-none transition-colors ${t.input}`} />
             <button onClick={() => { if (newWisdomCat.trim() && !brain.wisdomCategories.includes(newWisdomCat.trim())) { updateBrainFirebase({ wisdomCategories: [...brain.wisdomCategories, newWisdomCat.trim()] }); setNewWisdomCat(""); } }} className={`px-5 rounded-2xl font-black tap-effect flex items-center justify-center ${t.btnPrimary}`}><Plus size={20} className="stroke-[3]" /></button>
@@ -6215,7 +6244,7 @@ Rules:
       <div className="space-y-6 sm:space-y-8 pb-20 animate-in fade-in duration-300 max-w-4xl mx-auto">
         <div className={`p-5 sm:p-7 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
           <h3 className={`font-black uppercase tracking-widest mb-2 sm:mb-3 flex items-center gap-2 text-xs sm:text-sm border-b pb-3 ${t.textAccent} ${t.fontHeading} ${t.borderAccent}`}><Sparkles size={16} /> ASK THE ORACLE</h3>
-          <p className={`text-[9px] sm:text-[10px] font-bold tracking-widest uppercase mb-3 sm:mb-4 ${t.textMuted}`}>Query your Brain Dump inbox with Gemini AI.</p>
+          <p className={`text-[9px] sm:text-[10px] font-bold tracking-widest uppercase mb-3 sm:mb-4 ${t.textMuted}`}>Ask a question about your saved notes and ideas.</p>
           <div className="flex gap-2.5">
             <input type="text" value={oracleQuery} onChange={(e) => setOracleQuery(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleAskOracle('vault')} placeholder="Search your saved notes..." className={`flex-1 min-w-0 px-4 py-3 text-sm rounded-2xl outline-none transition-colors ${t.input}`} />
             <button onClick={() => handleAskOracle('vault')} disabled={isOracleThinking} className={`px-5 font-black uppercase rounded-2xl tap-effect disabled:opacity-50 flex items-center justify-center ${t.btnPrimary}`}>{isOracleThinking ? <Circle size={18} className="animate-pulse stroke-[4]" /> : <Send size={18} className="stroke-[3]" />}</button>
@@ -6505,8 +6534,8 @@ Rules:
             </div>
             <h3 className={`font-black mb-2 text-xs sm:text-sm uppercase tracking-widest ${t.textMain} ${t.fontHeading}`}>Player Name</h3>
             <input type="text" value={profile.name} onChange={(e) => updateProfileFirebase({ name: e.target.value })} className={`w-full p-3 text-xs sm:text-sm rounded-xl outline-none transition-colors mb-6 ${t.input} ${t.fontHeading}`} />
-            <h3 className={`font-black mb-2 text-xs sm:text-sm uppercase tracking-widest ${t.textMain} ${t.fontHeading}`}>Gemini API Key (AI Core)</h3>
-            <input type="password" value={profile.geminiKey} onChange={(e) => { cachedGeminiModels = null; updateProfileFirebase({ geminiKey: e.target.value }); }} placeholder="Paste Gemini API key from Google AI Studio..." className={`w-full p-3 text-xs sm:text-sm rounded-xl outline-none transition-colors ${t.input} ${t.fontHeading}`} />
+            <h3 className={`font-black mb-2 text-xs sm:text-sm uppercase tracking-widest ${t.textMain} ${t.fontHeading}`}>AI Provider Key</h3>
+            <input type="password" value={profile.geminiKey} onChange={(e) => { cachedGeminiModels = null; updateProfileFirebase({ geminiKey: e.target.value }); }} placeholder="Paste your AI provider key..." className={`w-full p-3 text-xs sm:text-sm rounded-xl outline-none transition-colors ${t.input} ${t.fontHeading}`} />
           </div>
         )}
       </div>
@@ -6519,16 +6548,26 @@ Rules:
       <p className={`font-black uppercase tracking-widest text-[9px] sm:text-[10px] px-4 sm:px-8 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Use this short pause when you feel pulled away from your goals. Take 90 seconds, breathe, and choose your next step.</p>
 
       {!isUrgeActive ? (
+        <div className="w-full space-y-5 mt-8">
+          <div className={`p-4 rounded-2xl border text-left ${t.cardInner} ${t.borderAccent}`}>
+            <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${t.textMuted} ${t.fontHeading}`} htmlFor="urge-duration">Choose your pause</label>
+            <div className="flex items-center gap-3">
+              <input id="urge-duration" type="number" min={15} max={600} step={15} value={urgeDuration} onChange={(e) => setUrgeDuration(Math.min(600, Math.max(15, Number(e.target.value) || 15)))} className={`w-24 px-3 py-2.5 rounded-xl text-lg font-black outline-none ${t.input}`} />
+              <span className={`text-xs font-bold ${t.textMuted}`}>seconds</span>
+              <span className={`ml-auto text-[9px] ${t.textMuted}`}>15–600 sec</span>
+            </div>
+          </div>
         <button onClick={triggerUrgeInterceptor} className={`w-full aspect-square max-w-[220px] sm:max-w-[280px] mx-auto border-8 rounded-3xl tap-effect flex flex-col items-center justify-center gap-5 sm:gap-6 group mt-8 ${t.btnPrimary} ${t.fontHeading} ${t.borderAccent} hover-lift`}>
           <Skull size={60} className="sm:size-20 stroke-[2] group-hover:scale-110 transition-transform duration-300" />
-          <span className="font-black text-xl sm:text-3xl uppercase tracking-widest text-center px-4">I HAVE AN URGE</span>
+          <span className="font-black text-xl sm:text-3xl uppercase tracking-widest text-center px-4">START PAUSE</span>
         </button>
+        </div>
       ) : (
         <div className={`p-6 sm:p-8 relative mt-8 rounded-3xl border-2 ${t.card} ${t.borderAccent} shadow-2xl`}>
           <div className={`absolute top-0 left-0 w-full h-2.5 rounded-t-3xl overflow-hidden ${t.cardInner}`}>
             <div
               className={`h-full transition-all duration-1000 ease-linear bg-current ${t.textAccent} animate-shimmer`}
-              style={{ width: `${(urgeTimer / 90) * 100}%` }}
+              style={{ width: `${(urgeTimer / urgeDuration) * 100}%` }}
             ></div>
           </div>
           <h3 className={`font-black mt-3 sm:mt-4 mb-4 sm:mb-6 uppercase tracking-[0.2em] text-[10px] sm:text-xs ${t.textAccent} ${t.fontHeading} animate-pulse`}>FRICTION ZONE ACTIVE</h3>
@@ -8727,9 +8766,9 @@ Rules:
                     { id: 'dashboard', icon: CalendarIcon, label: 'TODAY', ariaLabel: 'Open Second Brain daily mission' },
                     { id: 'study', icon: Activity, label: 'QUEUE', ariaLabel: 'Open study queue' },
                     { id: 'history', icon: History, label: 'HISTORY', ariaLabel: 'Open study history and revisions' },
-                    { id: 'wisdom', icon: Folder, label: 'WISDOM', ariaLabel: 'Open saved wisdom' },
+                    { id: 'wisdom', icon: Folder, label: 'LEARNINGS', ariaLabel: 'Open saved learnings' },
                     { id: 'vault', icon: BrainCircuit, label: 'NOTES', ariaLabel: 'Open knowledge notes and vault' },
-                    { id: 'urge', icon: ShieldAlert, label: 'URGE HELP', ariaLabel: 'Open Urge Interceptor support' }
+                    { id: 'urge', icon: ShieldAlert, label: 'URGE HELP', ariaLabel: 'Open Urge support' }
                   ].filter((tab: any) => tab.id !== 'urge' || isFeatureEnabled("urgeInterceptor")).map((tab: any) => (
                     <button
                       key={tab.id}
@@ -9287,7 +9326,7 @@ Rules:
                     7-Day AI Performance Audit
                   </h3>
                   <span className={`text-[9px] sm:text-[10px] uppercase font-bold tracking-widest ${t.textMuted}`}>
-                    Gemini Peak-Performance Report
+                    Personal Growth Report
                   </span>
                 </div>
               </div>
