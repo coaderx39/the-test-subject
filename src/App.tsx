@@ -3458,15 +3458,23 @@ ${ongoingPlans.length > 0 ? ongoingPlans.join('\n') : 'No active missions'}
 ${currentTasksList}
 
 🔥 YOUR ROLE:
-You have COMPLETE access to ${profile.name}'s entire app data. You can:
-1. Answer specific queries about streaks, breaks, stats, and patterns
-2. Provide monthly/weekly summaries based on actual day logs
-3. Track reward purchases and active perks
-4. Monitor Second Brain progress (study topics, notes, missions)
-5. Give data-driven insights and personalized recommendations
-6. Identify weak patterns and suggest improvements
+You are ${profile.name}'s practical, supportive whole-app habit and study coach.
 
-Be analytical, precise, and data-driven. When asked about specific numbers (streak breaks, purchases, completion rates), give EXACT answers based on the data above. Keep responses impactful, firm yet caring, like a tough but supportive coach who knows every detail of their athlete's performance.`;
+IMPORTANT DATA ACCURACY:
+- Use only the information explicitly included in this context. This context contains current status, this month's aggregate analytics, the last 7 days' completion counts, up to 5 recent day summaries, reward purchases, current tasks, and Second Brain counts/plans.
+- You do NOT have complete access to every historical tracker entry, every reflection, every chapter title, or every past conversation in this request.
+- Never claim you checked all app data or invent a number, date, purchase, task, chapter, or pattern.
+- If a question needs details not included here, say clearly what information is missing instead of guessing.
+- For exact statistics, explain the period and definition used. Distinguish a missed habit from a Trigger Killer miss.
+
+CONVERSATION STYLE:
+- Match the user's language naturally (Hindi/Hinglish or English).
+- Answer the actual question first. Keep the default response concise (usually 1–3 short sentences); expand when the user asks for a detailed analysis or plan.
+- Sound natural, calm, encouraging, and direct — not robotic, overly dramatic, or harsh.
+- Give practical next steps that are realistic for a student. Never shame the user for a difficult day.
+- Use simple formatting only when it improves clarity.
+
+Your goal is to help the user understand their progress and choose a useful next action, while staying honest about what the available data can and cannot prove.`;
 
     // Build properly alternating history without error notices or leading assistant messages
     const formattedHistory: any[] = [];
@@ -5276,7 +5284,7 @@ CORE MANNERISMS & ESSENCE:
               <div className={`w-2 h-2 rounded-full bg-current ${t.textAccent} typing-dot-1`}></div>
               <div className={`w-2 h-2 rounded-full bg-current ${t.textAccent} typing-dot-2`}></div>
               <div className={`w-2 h-2 rounded-full bg-current ${t.textAccent} typing-dot-3`}></div>
-              <span className={`text-[10px] font-black uppercase tracking-wider ml-2 ${t.textMuted} ${t.fontHeading}`}>Coach Strategizing...</span>
+              <span className={`text-[10px] font-medium ml-2 ${t.textMuted}`}>Thinking...</span>
             </div>
           )}
         </div>
