@@ -3403,32 +3403,30 @@ export default function App() {
       date.setDate(date.getDate() + days);
       return localDateKey(date);
     };
-    const currentTasks = Array.isArray(profile.customTasks) && profile.customTasks.length
-      ? profile.customTasks
-      : DEFAULT_TASKS;
     const trackedDates = Object.keys(trackerData)
       .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= todayStr)
       .sort();
 
     const readDay = (date: string) => {
       const record = trackerData[date] || {};
-      const taskList = Array.isArray(record.taskSnapshot) && record.taskSnapshot.length
+      const taskList = Array.isArray(record.taskSnapshot) && record.taskSnapshot.length > 0
         ? record.taskSnapshot
-        : currentTasks;
-      const statuses = taskList
+        : null;
+      const statuses = (taskList || [])
         .map((task: any) => ({ id: task.id, title: task.title || task.name || task.id, status: record.tasks?.[task.id] }))
         .filter((task: any) => task.status === "X" || task.status === "O");
       const completed = statuses.filter((task: any) => task.status === "X").length;
       const missed = statuses.filter((task: any) => task.status === "O").length;
+      const hasTaskRecord = Boolean(record.tasks && Object.keys(record.tasks).length > 0);
       return {
         date,
-        tracked: statuses.length > 0 || Boolean(record.shieldProtected),
+        tracked: statuses.length > 0 || hasTaskRecord || Boolean(record.shieldProtected),
         completed,
         missed,
         marked: statuses.length,
-        total: taskList.length,
-        completionPercent: statuses.length ? Math.round((completed / statuses.length) * 100) : 0,
-        perfect: taskList.length > 0 && statuses.length === taskList.length && completed === taskList.length && missed === 0,
+        total: taskList ? taskList.length : null,
+        completionPercent: statuses.length ? Math.round((completed / statuses.length) * 100) : null,
+        perfect: !!taskList && taskList.length > 0 && taskList.every((task: any) => record.tasks?.[task.id] === "X"),
         triggerMiss: record.tasks?.t4 === "O" && !record.shieldProtected,
         shieldProtected: Boolean(record.shieldProtected),
         summary: record.summary || "",
@@ -6767,8 +6765,8 @@ CORE MANNERISMS & ESSENCE:
         const dayRecord = trackerData[date] || {};
         const taskList = Array.isArray(dayRecord.taskSnapshot) && dayRecord.taskSnapshot.length
           ? dayRecord.taskSnapshot
-          : (profile.customTasks || DEFAULT_TASKS);
-        const markedTasks = taskList
+          : null;
+        const markedTasks = (taskList || [])
           .map((task: any) => ({
             id: task.id,
             title: task.title || task.name || task.id,
@@ -6779,13 +6777,13 @@ CORE MANNERISMS & ESSENCE:
         const missed = markedTasks.filter((task: any) => task.status === "O").length;
         return {
           date,
-          tracked: markedTasks.length > 0 || Boolean(dayRecord.shieldProtected),
+          tracked: markedTasks.length > 0 || Boolean(dayRecord.tasks && Object.keys(dayRecord.tasks).length > 0) || Boolean(dayRecord.shieldProtected),
           completionPercent: markedTasks.length ? Math.round((completed / markedTasks.length) * 100) : null,
           tasksCompleted: completed,
           tasksMissed: missed,
           tasksMarked: markedTasks.length,
-          tasksInSnapshot: taskList.length,
-          perfectDay: taskList.length > 0 && markedTasks.length === taskList.length && completed === taskList.length,
+          tasksInSnapshot: taskList ? taskList.length : null,
+          perfectDay: !!taskList && taskList.length > 0 && taskList.every((task: any) => dayRecord.tasks?.[task.id] === "X"),
           triggerControlMiss: dayRecord.tasks?.t4 === "O" && !dayRecord.shieldProtected,
           shieldProtected: Boolean(dayRecord.shieldProtected),
           notes: dayRecord.summary || "",
