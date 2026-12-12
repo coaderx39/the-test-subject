@@ -1826,7 +1826,7 @@ export default function App() {
   const [focusView, setFocusView] = useState<"timer" | "stats" | "history" | "settings">("timer");
   const [focusSettings, setFocusSettings] = useState({ pomodoro: 25, deepflow: 50, break: 5 });
   const [focusStatsRange, setFocusStatsRange] = useState<"day" | "week" | "month" | "year">("day");
-  const [focusStatsDate, setFocusStatsDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [focusStatsDate, setFocusStatsDate] = useState(() => getRealTodayStr());
   const [focusSessionHistory, setFocusSessionHistory] = useState<FocusSessionRecord[]>(() =>
     safeJsonParse<FocusSessionRecord[]>(localStorage.getItem("apex_focus_sessions_v1"), [])
   );
