@@ -3337,176 +3337,283 @@ export default function App() {
   };
 
   const askCoach = async () => {
-    if (!chatInput.trim()) return;
-    if (!profile.geminiKey) { showMessage("Please enter your Gemini API Key in Command Center first!"); setHabitRoute("settings"); return; }
-
-    const userMessage = { role: "user", text: chatInput };
-    const todayTasks = trackerData[todayStr]?.tasks || {};
-    const todayCompleted = Object.values(todayTasks).filter((v: any) => v === "X").length;
-    const activePerks = (profile.inventory || []).filter((i: any) => i.status === "active").map((i: any) => i.name).join(", ") || "None";
-
-    // ==========================================
-    // COMPREHENSIVE DATA FEED FOR AI COACH
-    // ==========================================
-
-    // 1. Calculate Monthly Statistics
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    const monthlyDates = Object.keys(trackerData).filter(dateStr => {
-      const [year, month] = dateStr.split('-').map(Number);
-      return year === currentYear && month - 1 === currentMonth;
-    });
-
-    let monthlyTriggerMisses = 0;
-    let monthlyPerfectDays = 0;
-    let monthlyFailedDays = 0;
-    let monthlyTotalTasks = 0;
-    let monthlyCompletedTasks = 0;
-    const monthlyDaySummaries: string[] = [];
-
-    monthlyDates.forEach(dateStr => {
-      const dayData = trackerData[dateStr];
-      if (dayData && dayData.tasks) {
-        const tasks = Object.values(dayData.tasks);
-        const xCount = tasks.filter((v: any) => v === "X").length;
-        const oCount = tasks.filter((v: any) => v === "O").length;
-        const totalTasks = tasks.length;
-
-        monthlyTotalTasks += totalTasks;
-        monthlyCompletedTasks += xCount;
-
-        if (totalTasks > 0 && xCount === totalTasks && oCount === 0) monthlyPerfectDays++;
-        if (oCount > 0) monthlyFailedDays++;
-        // Trigger control streak breaks only when the Trigger Killer task is missed
-        // and the day was not protected by a streak shield.
-        if (dayData.tasks.t4 === "O" && !dayData.shieldProtected) monthlyTriggerMisses++;
-
-        if (dayData.summary) {
-          monthlyDaySummaries.push(`${dateStr}: ${dayData.summary}`);
-        }
-      }
-    });
-
-    const monthlyCompletionRate = monthlyTotalTasks > 0 ? Math.round((monthlyCompletedTasks / monthlyTotalTasks) * 100) : 0;
-
-    // 2. Reward Shop Purchase History
-    const purchaseHistory = (profile.inventory || []).map((item: any) =>
-      `${item.name} (${item.status}) - Purchased: ${new Date(parseInt(item.instanceId)).toLocaleDateString()}`
-    ).join(", ") || "No purchases yet";
-
-    // 3. Recent Habit History (Last 7 days)
-    const last7Days: string[] = [];
-    let tempDate = new Date(todayStr + "T00:00:00");
-    for (let i = 0; i < 7; i++) {
-      const dateStr = formatDate(tempDate);
-      const dayData = trackerData[dateStr];
-      if (dayData && dayData.tasks) {
-        const xCount = Object.values(dayData.tasks).filter((v: any) => v === "X").length;
-        const totalCount = Object.keys(dayData.tasks).length;
-        last7Days.push(`${dateStr}: ${xCount}/${totalCount} tasks completed`);
-      }
-      tempDate.setDate(tempDate.getDate() - 1);
+    const question = chatInput.trim();
+    if (!question || isTyping) return;
+    if (!profile.geminiKey) {
+      showMessage("Please add your Gemini API Key in Command Center first.");
+      setHabitRoute("settings");
+      return;
     }
 
-    // 4. Second Brain Summary
-    const brainSummary = `
-    📚 Study Topics: ${brain.stagingTopics?.length || 0} staging, ${brain.studyTopics?.length || 0} active, ${brain.masteredTopics?.length || 0} mastered
-    💡 Wisdom Notes: ${brain.wisdomNotes?.length || 0} quick thoughts, ${brain.vaultNotes?.length || 0} vault notes
-    🎯 Custom Missions: ${brain.customMissions?.length || 0} ongoing
-    ⏰ Global Deadline: ${brain.globalDeadlineDays || 30} days remaining`;
+    const userMessage = { role: "user", text: question };
+    const localDateKey = (date: Date) =>
+      String(date.getFullYear()) + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    const shiftLocalDate = (value: string, days: number) => {
+      const parts = value.split("-").map(Number);
+      const date = new Date(parts[0], parts[1] - 1, parts[2]);
+      date.setDate(date.getDate() + days);
+      return localDateKey(date);
+    };
+    const currentTasks = Array.isArray(profile.customTasks) && profile.customTasks.length
+      ? profile.customTasks
+      : DEFAULT_TASKS;
+    const trackedDates = Object.keys(trackerData)
+      .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= todayStr)
+      .sort();
 
-    // 5. Ongoing Plans (Active Goals/Resources)
-    const ongoingPlans: string[] = [];
-    if (brain.customMissions && brain.customMissions.length > 0) {
-      brain.customMissions.forEach((mission: any) => {
-        ongoingPlans.push(`${mission.title}: ${mission.desc || 'No description'}`);
-      });
+    const readDay = (date: string) => {
+      const record = trackerData[date] || {};
+      const taskList = Array.isArray(record.taskSnapshot) && record.taskSnapshot.length
+        ? record.taskSnapshot
+        : currentTasks;
+      const statuses = taskList
+        .map((task: any) => ({ id: task.id, title: task.title || task.name || task.id, status: record.tasks?.[task.id] }))
+        .filter((task: any) => task.status === "X" || task.status === "O");
+      const completed = statuses.filter((task: any) => task.status === "X").length;
+      const missed = statuses.filter((task: any) => task.status === "O").length;
+      return {
+        date,
+        tracked: statuses.length > 0 || Boolean(record.shieldProtected),
+        completed,
+        missed,
+        marked: statuses.length,
+        total: taskList.length,
+        completionPercent: statuses.length ? Math.round((completed / statuses.length) * 100) : 0,
+        perfect: taskList.length > 0 && statuses.length === taskList.length && completed === taskList.length && missed === 0,
+        triggerMiss: record.tasks?.t4 === "O" && !record.shieldProtected,
+        shieldProtected: Boolean(record.shieldProtected),
+        summary: record.summary || "",
+        reasonForO: record.reasonForO || ""
+      };
+    };
+
+    const allDayStats = trackedDates.map(readDay).filter((day: any) => day.tracked);
+    const todayStats = readDay(todayStr);
+    const last7Start = shiftLocalDate(todayStr, -6);
+    const last30Start = shiftLocalDate(todayStr, -29);
+    const last7Stats = allDayStats.filter((day: any) => day.date >= last7Start);
+    const last30Stats = allDayStats.filter((day: any) => day.date >= last30Start);
+    const monthStats = allDayStats.filter((day: any) => day.date.slice(0, 7) === todayStr.slice(0, 7));
+    const aggregateDays = (days: any[]) => {
+      const completed = days.reduce((sum, day) => sum + day.completed, 0);
+      const marked = days.reduce((sum, day) => sum + day.marked, 0);
+      return {
+        trackedDays: days.length,
+        completedTasks: completed,
+        markedTasks: marked,
+        completionRate: marked ? Math.round((completed / marked) * 100) : null,
+        perfectDays: days.filter((day) => day.perfect).length,
+        daysWithMisses: days.filter((day) => day.missed > 0).length,
+        triggerControlMisses: days.filter((day) => day.triggerMiss).length,
+        shieldProtectedDays: days.filter((day) => day.shieldProtected).length
+      };
+    };
+
+    const isHabitQuestion = /(habit|tracker|streak|progress|performance|consisten|perfect day|miss(ed|es)?|trigger|completion|discipline|overall|how am i doing|audit|review|analytics|month|week)/i.test(question);
+    const isReflectionQuestion = /(reflection|journal|diary|note to self|what did i write|what was i thinking|reason|why did i|past thought)/i.test(question);
+    const isStudyQuestion = /(study|chapter|topic|syllabus|revision|revise|master(ed|y)?|second brain|pace detector|learning|knowledge)/i.test(question);
+    const isFocusQuestion = /(focus|pomodoro|deep work|deepflow|study time|session|minutes|hours)/i.test(question);
+    const isScheduleQuestion = /(schedule|class|timetable|event|tomorrow|upcoming|deadline|mission|plan|task to do)/i.test(question);
+    const isRewardQuestion = /(star|xp|reward|shop|purchase|shield|rank|level|points|inventory)/i.test(question);
+    const isKnowledgeNoteQuestion = /(wisdom|vault|brain dump|saved note|my notes|note content)/i.test(question);
+
+    const context: Record<string, any> = {
+      profile: {
+        displayName: profile.name,
+        stars: profile.stars || 0,
+        xp: profile.xp || 0,
+        title: playerTitle,
+        currentStreaks: streaks,
+        today: {
+          date: todayStr,
+          completedTasks: todayStats.completed,
+          markedTasks: todayStats.marked,
+          totalTasksInTodaySnapshot: todayStats.total,
+          completionPercent: todayStats.completionPercent,
+          shieldProtected: todayStats.shieldProtected
+        },
+        activeHabitTasks: currentTasks.map((task: any) => ({ id: task.id, title: task.title, description: task.desc || "" }))
+      },
+      availableDataSummary: {
+        habitDaysLoaded: allDayStats.length,
+        studyTopics: (brain.stagingTopics?.length || 0) + (brain.studyTopics?.length || 0) + (brain.masteredTopics?.length || 0),
+        reflectionsAvailable: trackedDates.filter((date) => trackerData[date]?.summary || trackerData[date]?.reasonForO).length,
+        focusSessionsAvailable: Array.isArray(focusSessionHistory) ? focusSessionHistory.length : 0
+      }
+    };
+
+    if (isHabitQuestion || (!isReflectionQuestion && !isStudyQuestion && !isFocusQuestion && !isScheduleQuestion && !isRewardQuestion)) {
+      context.habitAnalytics = {
+        allTime: aggregateDays(allDayStats),
+        last7Days: aggregateDays(last7Stats),
+        last30Days: aggregateDays(last30Stats),
+        currentMonth: { month: todayStr.slice(0, 7), ...aggregateDays(monthStats) },
+        recentDailyBreakdown: allDayStats.slice(-14).map((day: any) => ({
+          date: day.date,
+          completed: day.completed,
+          marked: day.marked,
+          completionPercent: day.completionPercent,
+          missed: day.missed,
+          triggerMiss: day.triggerMiss,
+          shieldProtected: day.shieldProtected
+        }))
+      };
     }
 
-    // 6. Current Tasks List
-    const currentTasksList = (profile.customTasks || DEFAULT_TASKS).map((task: any) =>
-      `${task.title} (${task.desc})${task.isLocked ? ' [LOCKED]' : ''}`
-    ).join(", ");
+    if (isReflectionQuestion) {
+      context.dailyReflections = trackedDates
+        .filter((date) => trackerData[date]?.summary || trackerData[date]?.reasonForO)
+        .slice(-30)
+        .map((date) => ({
+          date,
+          reflection: trackerData[date]?.summary || "",
+          habitMissReason: trackerData[date]?.reasonForO || ""
+        }));
+    } else {
+      context.recentReflections = trackedDates
+        .filter((date) => trackerData[date]?.summary || trackerData[date]?.reasonForO)
+        .slice(-3)
+        .map((date) => ({
+          date,
+          reflection: trackerData[date]?.summary || "",
+          habitMissReason: trackerData[date]?.reasonForO || ""
+        }));
+    }
 
-    const systemPrompt = `You are an advanced AI Habit Coach and Personal Analytics Assistant for ${profile.name}.
+    if (isStudyQuestion) {
+      const topicSummary = (items: any[]) => (Array.isArray(items) ? items : []).map((topic: any) => ({
+        title: topic.title || topic.name || "Untitled topic",
+        category: topic.category || "Uncategorised",
+        startDate: topic.startDate || null,
+        masteredDate: topic.masteredDate || null,
+        schedule: topic.schedule || null
+      }));
+      context.secondBrain = {
+        counts: {
+          backlog: brain.stagingTopics?.length || 0,
+          inProgress: brain.studyTopics?.length || 0,
+          mastered: brain.masteredTopics?.length || 0,
+          wisdomNotes: brain.wisdomNotes?.length || 0,
+          vaultNotes: brain.vaultNotes?.length || 0
+        },
+        backlogTopics: topicSummary(brain.stagingTopics),
+        activeTopics: topicSummary(brain.studyTopics),
+        masteredTopics: topicSummary(brain.masteredTopics),
+        deadlineDays: brain.globalDeadlineDays || 30,
+        missions: (brain.customMissions || []).map((mission: any) => ({
+          title: mission.title || mission.text || "Untitled mission",
+          description: mission.desc || "",
+          targetDate: mission.targetDate || null,
+          completed: Boolean(mission.completed)
+        }))
+      };
+    }
 
-🎯 CURRENT STATUS:
-- Stars: ${profile.stars} ⭐
-- Perfect Streak: ${streaks.perfect} days 🔥
-- Study Streak: ${streaks.study} days 📚
-- Trigger Control Streak: ${streaks.trigger} days 🎯
-- Title: ${playerTitle}
-- Today's Progress: ${todayCompleted}/${(profile.customTasks || DEFAULT_TASKS).length} tasks completed
-- Active Perks: ${activePerks}
+    if (isKnowledgeNoteQuestion) {
+      const noteSummary = (items: any[]) => (Array.isArray(items) ? items : []).slice(-40).map((note: any) => ({
+        category: note.category || "Uncategorised",
+        title: note.title || "",
+        text: String(note.text || note.content || "").slice(0, 700),
+        date: note.date || note.createdAt || null
+      }));
+      context.personalKnowledgeNotes = {
+        wisdomNotes: noteSummary(brain.wisdomNotes),
+        vaultNotes: noteSummary(brain.vaultNotes)
+      };
+    }
 
-📊 THIS MONTH'S ANALYTICS (${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}):
-- Days Tracked: ${monthlyDates.length}
-- Perfect Days: ${monthlyPerfectDays} 🏆
-- Trigger Control Misses: ${monthlyTriggerMisses} ❌
-- Failed Days: ${monthlyFailedDays}
-- Overall Completion Rate: ${monthlyCompletionRate}%
-- Total Tasks: ${monthlyCompletedTasks}/${monthlyTotalTasks}
+    if (isFocusQuestion) {
+      const sessions = Array.isArray(focusSessionHistory) ? focusSessionHistory : [];
+      const recentSessions = sessions
+        .filter((session: any) => session.startedAt && localDateKey(new Date(session.startedAt)) >= last30Start)
+        .sort((a: any, b: any) => a.startedAt - b.startedAt);
+      const totalSeconds = (items: any[]) => items.reduce((sum, session) => sum + Math.max(0, Number(session.durationSeconds) || 0), 0);
+      context.focusSessions = {
+        allTimeSessions: sessions.length,
+        allTimeMinutes: Math.round(totalSeconds(sessions) / 60),
+        last30DaysSessions: recentSessions.length,
+        last30DaysMinutes: Math.round(totalSeconds(recentSessions) / 60),
+        recentSessions: recentSessions.slice(-20).map((session: any) => ({
+          date: localDateKey(new Date(session.startedAt)),
+          mode: session.mode,
+          durationMinutes: Math.round((Number(session.durationSeconds) || 0) / 60),
+          task: session.taskTitle || "Deep study"
+        }))
+      };
+    }
 
-📅 LAST 7 DAYS PERFORMANCE:
-${last7Days.join('\n')}
+    if (isScheduleQuestion) {
+      context.schedule = {
+        upcomingEvents: (brain.scheduledEvents || [])
+          .filter((event: any) => !event.date || event.date >= todayStr)
+          .slice(0, 30),
+        activeMissions: (brain.customMissions || [])
+          .filter((mission: any) => !mission.completed)
+          .map((mission: any) => ({
+            title: mission.title || mission.text || "Untitled mission",
+            description: mission.desc || "",
+            targetDate: mission.targetDate || null
+          }))
+      };
+    }
 
-🛒 REWARD SHOP HISTORY:
-${purchaseHistory}
+    if (isRewardQuestion) {
+      const inventory = Array.isArray(profile.inventory) ? profile.inventory : [];
+      context.rewards = {
+        activePerks: inventory.filter((item: any) => item.status === "active").map((item: any) => item.name),
+        purchaseHistory: inventory.slice(-50).map((item: any) => ({
+          name: item.name,
+          status: item.status,
+          purchasedAt: Number.isFinite(Number(item.instanceId))
+            ? new Date(Number(item.instanceId)).toLocaleDateString("en-IN")
+            : "Date not recorded"
+        }))
+      };
+    }
 
-📝 RECENT DAY SUMMARIES:
-${monthlyDaySummaries.slice(-5).join('\n') || 'No summaries recorded yet'}
+    const systemPrompt = "You are the AI Coach inside Apex Mind OS. You are the user's practical, supportive whole-app study and habit assistant.\n\n" +
+      "The user's question is: " + question + "\n\nAPP DATA FOR THIS TURN (JSON):\n" +
+      JSON.stringify(context, null, 2) +
+      "\n\nDATA RULES:\n" +
+      "- Treat the supplied app data as the source of truth. Do not invent records, dates, task names, chapter titles, purchases, or calculations.\n" +
+      "- The app data shown here is what is currently loaded in this device/session. If a record is not present, say it is not available in the loaded data; do not claim the user never did it.\n" +
+      "- Habit completion rates use only task entries explicitly marked X or O. Unmarked tasks are not counted as completed or missed.\n" +
+      "- A perfect day requires every task in that day's saved task snapshot to be marked X. A shield-protected day is not automatically a perfect day.\n" +
+      "- A Trigger Control miss means the saved Trigger Killer task (ID t4) was marked O and the day was not shield-protected. Do not confuse it with any other missed habit.\n" +
+      "- Keep all-time, last 7 days, last 30 days, and current month distinct.\n" +
+      "- For exact numbers, use the deterministic figures in the context. If a requested period or detail is absent, state the limitation.\n" +
+      "- Never claim to have searched private conversations, files, or data outside this app context.\n\n" +
+      "COACHING STYLE:\n" +
+      "- Answer the user's actual question first.\n" +
+      "- Match their language naturally: Hindi/Hinglish when they use it, otherwise English.\n" +
+      "- Be warm, calm, direct, and practical. Avoid robotic headings, exaggerated war-cry language, shame, or guilt.\n" +
+      "- Default to a concise answer (usually 2–5 sentences). Use bullets for comparisons, step-by-step plans, or detailed audits.\n" +
+      "- Give realistic next steps that fit a student's routine. Do not assume their schedule, resources, or priorities.\n" +
+      "- AI Coach is the whole-app practical assistant. The Oracle remains the specialist for searching and synthesising saved Second Brain knowledge; My Krishna remains the separate spiritual dialogue experience.\n" +
+      "- If the user asks for advice beyond the available app data, separate general guidance from app-derived facts.";
 
-🧠 SECOND BRAIN STATUS:
-${brainSummary}
-
-🎯 ONGOING PLANS/MISSIONS:
-${ongoingPlans.length > 0 ? ongoingPlans.join('\n') : 'No active missions'}
-
-📋 CURRENT HABIT TASKS:
-${currentTasksList}
-
-🔥 YOUR ROLE:
-You are ${profile.name}'s practical, supportive whole-app habit and study coach.
-
-IMPORTANT DATA ACCURACY:
-- Use only the information explicitly included in this context. This context contains current status, this month's aggregate analytics, the last 7 days' completion counts, up to 5 recent day summaries, reward purchases, current tasks, and Second Brain counts/plans.
-- You do NOT have complete access to every historical tracker entry, every reflection, every chapter title, or every past conversation in this request.
-- Never claim you checked all app data or invent a number, date, purchase, task, chapter, or pattern.
-- If a question needs details not included here, say clearly what information is missing instead of guessing.
-- For exact statistics, explain the period and definition used. Distinguish a missed habit from a Trigger Killer miss.
-
-CONVERSATION STYLE:
-- Match the user's language naturally (Hindi/Hinglish or English).
-- Answer the actual question first. Keep the default response concise (usually 1–3 short sentences); expand when the user asks for a detailed analysis or plan.
-- Sound natural, calm, encouraging, and direct — not robotic, overly dramatic, or harsh.
-- Give practical next steps that are realistic for a student. Never shame the user for a difficult day.
-- Use simple formatting only when it improves clarity.
-
-Your goal is to help the user understand their progress and choose a useful next action, while staying honest about what the available data can and cannot prove.`;
-
-    // Build properly alternating history without error notices or leading assistant messages
     const formattedHistory: any[] = [];
     for (const msg of chatMessages) {
-      if (msg.role === "ai" && (msg.text.startsWith("Coach is offline") || msg.text.startsWith("I am your Habit Tracker Coach"))) {
-        continue;
-      }
+      if (msg.role === "ai" && (
+        msg.text.startsWith("Coach is offline") ||
+        msg.text.startsWith("I am your Habit Tracker Coach")
+      )) continue;
+
       if (msg.role === "user") {
         if (formattedHistory.length === 0 || formattedHistory[formattedHistory.length - 1].role === "model") {
           formattedHistory.push({ role: "user", parts: [{ text: msg.text }] });
         } else {
           formattedHistory[formattedHistory.length - 1].parts[0].text += "\n" + msg.text;
         }
-      } else if (msg.role === "ai" && formattedHistory.length > 0) {
-        if (formattedHistory[formattedHistory.length - 1].role === "user") {
-          formattedHistory.push({ role: "model", parts: [{ text: msg.text }] });
-        }
+      } else if (msg.role === "ai" && formattedHistory.length > 0 && formattedHistory[formattedHistory.length - 1].role === "user") {
+        formattedHistory.push({ role: "model", parts: [{ text: msg.text }] });
       }
     }
 
     if (formattedHistory.length === 0 || formattedHistory[formattedHistory.length - 1].role === "model") {
-      formattedHistory.push({ role: "user", parts: [{ text: userMessage.text }] });
+      formattedHistory.push({ role: "user", parts: [{ text: question }] });
     } else {
-      formattedHistory[formattedHistory.length - 1].parts[0].text += "\n" + userMessage.text;
+      formattedHistory[formattedHistory.length - 1].parts[0].text += "\n" + question;
     }
 
     setChatMessages((prev) => [...prev, userMessage]);
@@ -3516,11 +3623,15 @@ Your goal is to help the user understand their progress and choose a useful next
     try {
       const reply = await callGeminiApi(profile.geminiKey, formattedHistory, systemPrompt, false);
       setChatMessages((prev) => [...prev, { role: "ai", text: reply }]);
-    } catch (e: any) {
-      console.error("Coach Error:", e);
-      setChatMessages((prev) => [...prev, { role: "ai", text: `Coach is offline (${e?.message || "Check API Key or connection"}).` }]);
+    } catch (error: any) {
+      console.error("Coach Error:", error);
+      setChatMessages((prev) => [...prev, {
+        role: "ai",
+        text: "I couldn't connect just now (" + (error?.message || "Check your API key or connection") + "). Your message is still here—please try again."
+      }]);
+    } finally {
+      setIsTyping(false);
     }
-    setIsTyping(false);
   };
 
   // ==========================================
