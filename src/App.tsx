@@ -3403,6 +3403,10 @@ export default function App() {
       date.setDate(date.getDate() + days);
       return localDateKey(date);
     };
+    // Current task list is used only for the present-day AI Coach context, never to infer historical records.
+    const currentTasks = Array.isArray(profile.customTasks) && profile.customTasks.length
+      ? profile.customTasks
+      : DEFAULT_TASKS;
     const trackedDates = Object.keys(trackerData)
       .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= todayStr)
       .sort();
