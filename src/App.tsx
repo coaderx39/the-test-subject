@@ -3335,7 +3335,7 @@ export default function App() {
       return year === currentYear && month - 1 === currentMonth;
     });
 
-    let monthlyStreakBreaks = 0;
+    let monthlyTriggerMisses = 0;
     let monthlyPerfectDays = 0;
     let monthlyFailedDays = 0;
     let monthlyTotalTasks = 0;
@@ -3353,11 +3353,11 @@ export default function App() {
         monthlyTotalTasks += totalTasks;
         monthlyCompletedTasks += xCount;
 
-        if (xCount === totalTasks) monthlyPerfectDays++;
-        if (oCount > 0) {
-          monthlyFailedDays++;
-          monthlyStreakBreaks++;
-        }
+        if (totalTasks > 0 && xCount === totalTasks && oCount === 0) monthlyPerfectDays++;
+        if (oCount > 0) monthlyFailedDays++;
+        // Trigger control streak breaks only when the Trigger Killer task is missed
+        // and the day was not protected by a streak shield.
+        if (dayData.tasks.t4 === "O" && !dayData.shieldProtected) monthlyTriggerMisses++;
 
         if (dayData.summary) {
           monthlyDaySummaries.push(`${dateStr}: ${dayData.summary}`);
@@ -3420,7 +3420,7 @@ export default function App() {
 📊 THIS MONTH'S ANALYTICS (${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}):
 - Days Tracked: ${monthlyDates.length}
 - Perfect Days: ${monthlyPerfectDays} 🏆
-- Streak Breaks: ${monthlyStreakBreaks} ❌
+- Trigger Control Misses: ${monthlyTriggerMisses} ❌
 - Failed Days: ${monthlyFailedDays}
 - Overall Completion Rate: ${monthlyCompletionRate}%
 - Total Tasks: ${monthlyCompletedTasks}/${monthlyTotalTasks}
