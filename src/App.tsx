@@ -3383,7 +3383,8 @@ export default function App() {
         triggerMiss: record.tasks?.t4 === "O" && !record.shieldProtected,
         shieldProtected: Boolean(record.shieldProtected),
         summary: record.summary || "",
-        reasonForO: record.reasonForO || ""
+        reasonForO: record.reasonForO || "",
+        taskResults: statuses
       };
     };
 
@@ -3408,6 +3409,23 @@ export default function App() {
         shieldProtectedDays: days.filter((day) => day.shieldProtected).length
       };
     };
+    const taskPerformance: Record<string, any> = {};
+    allDayStats.forEach((day: any) => {
+      (day.taskResults || []).forEach((task: any) => {
+        if (!taskPerformance[task.id]) {
+          taskPerformance[task.id] = { id: task.id, title: task.title, marked: 0, completed: 0, missed: 0 };
+        }
+        taskPerformance[task.id].marked += 1;
+        if (task.status === "X") taskPerformance[task.id].completed += 1;
+        if (task.status === "O") taskPerformance[task.id].missed += 1;
+      });
+    });
+    const taskBreakdown = Object.values(taskPerformance)
+      .map((task: any) => ({
+        ...task,
+        completionRate: task.marked ? Math.round((task.completed / task.marked) * 100) : null
+      }))
+      .sort((a: any, b: any) => b.missed - a.missed);
 
     const isHabitQuestion = /(habit|tracker|streak|progress|performance|consisten|perfect day|miss(ed|es)?|trigger|completion|discipline|overall|how am i doing|audit|review|analytics|month|week)/i.test(question);
     const isReflectionQuestion = /(reflection|journal|diary|note to self|what did i write|what was i thinking|reason|why did i|past thought)/i.test(question);
@@ -3444,6 +3462,7 @@ export default function App() {
 
     if (isHabitQuestion || (!isReflectionQuestion && !isStudyQuestion && !isFocusQuestion && !isScheduleQuestion && !isRewardQuestion)) {
       context.habitAnalytics = {
+        taskBreakdown,
         allTime: aggregateDays(allDayStats),
         last7Days: aggregateDays(last7Stats),
         last30Days: aggregateDays(last30Stats),
@@ -6679,58 +6698,119 @@ CORE MANNERISMS & ESSENCE:
     setWeeklyReviewText("");
 
     try {
-      const weeklyDataPoints = getWeeklyData(0);
-      const streaksNow = getStreaks();
-      const weeklySummary = weeklyDataPoints.map((d: any) => {
-        const dayRecord = trackerData[d.date] || {};
+      const weekDates: string[] = [];
+      const [year, month, day] = todayStr.split("-").map(Number);
+      const weekEnd = new Date(year, month - 1, day);
+      for (let offset = 6; offset >= 0; offset--) {
+        const date = new Date(weekEnd);
+        date.setDate(date.getDate() - offset);
+        weekDates.push(
+          String(date.getFullYear()) + "-" +
+          String(date.getMonth() + 1).padStart(2, "0") + "-" +
+          String(date.getDate()).padStart(2, "0")
+        );
+      }
+
+      const weeklySummary = weekDates.map((date) => {
+        const dayRecord = trackerData[date] || {};
+        const taskList = Array.isArray(dayRecord.taskSnapshot) && dayRecord.taskSnapshot.length
+          ? dayRecord.taskSnapshot
+          : (profile.customTasks || DEFAULT_TASKS);
+        const markedTasks = taskList
+          .map((task: any) => ({
+            id: task.id,
+            title: task.title || task.name || task.id,
+            status: dayRecord.tasks?.[task.id]
+          }))
+          .filter((task: any) => task.status === "X" || task.status === "O");
+        const completed = markedTasks.filter((task: any) => task.status === "X").length;
+        const missed = markedTasks.filter((task: any) => task.status === "O").length;
         return {
-          date: d.date,
-          day: d.label,
-          completionPercent: d.percent,
-          tasksCompleted: `${d.xCount}/${d.total}`,
+          date,
+          tracked: markedTasks.length > 0 || Boolean(dayRecord.shieldProtected),
+          completionPercent: markedTasks.length ? Math.round((completed / markedTasks.length) * 100) : null,
+          tasksCompleted: completed,
+          tasksMissed: missed,
+          tasksMarked: markedTasks.length,
+          tasksInSnapshot: taskList.length,
+          perfectDay: taskList.length > 0 && markedTasks.length === taskList.length && completed === taskList.length,
+          triggerControlMiss: dayRecord.tasks?.t4 === "O" && !dayRecord.shieldProtected,
           shieldProtected: Boolean(dayRecord.shieldProtected),
-          notes: dayRecord.summary || dayRecord.reasonForO || "None",
+          notes: dayRecord.summary || "",
+          habitMissReason: dayRecord.reasonForO || "",
+          taskResults: markedTasks
         };
       });
 
+      const trackedDays = weeklySummary.filter((day) => day.tracked);
+      const totalMarked = trackedDays.reduce((sum, day) => sum + day.tasksMarked, 0);
+      const totalCompleted = trackedDays.reduce((sum, day) => sum + day.tasksCompleted, 0);
+      const taskTotals: Record<string, any> = {};
+      trackedDays.forEach((day) => day.taskResults.forEach((task: any) => {
+        if (!taskTotals[task.id]) taskTotals[task.id] = { title: task.title, marked: 0, completed: 0, missed: 0 };
+        taskTotals[task.id].marked += 1;
+        if (task.status === "X") taskTotals[task.id].completed += 1;
+        if (task.status === "O") taskTotals[task.id].missed += 1;
+      }));
+
+      const focusSessions = Array.isArray(focusSessionHistory) ? focusSessionHistory : [];
+      const weekStart = weekDates[0];
+      const weeklyFocusSessions = focusSessions.filter((session: any) => {
+        if (!session.startedAt) return false;
+        const sessionDate = new Date(session.startedAt);
+        const sessionKey = String(sessionDate.getFullYear()) + "-" +
+          String(sessionDate.getMonth() + 1).padStart(2, "0") + "-" +
+          String(sessionDate.getDate()).padStart(2, "0");
+        return sessionKey >= weekStart && sessionKey <= todayStr;
+      });
+
       const auditPayload = {
-        daysAudited: weeklySummary.length,
-        averageCompletion: Math.round(weeklySummary.reduce((acc, curr) => acc + curr.completionPercent, 0) / (weeklySummary.length || 1)),
-        currentStreaks: streaksNow,
-        streakShieldsInStock: profile.streakShields || 0,
-        totalFocusMinutes: profile.totalFocusMinutes || 0,
-        starsBalance: profile.stars || 0,
-        breakdown: weeklySummary,
+        period: { start: weekStart, end: todayStr },
+        daysInPeriod: 7,
+        trackedDays: trackedDays.length,
+        averageCompletionRate: totalMarked ? Math.round((totalCompleted / totalMarked) * 100) : null,
+        totalTasksCompleted: totalCompleted,
+        totalTasksMarked: totalMarked,
+        perfectDays: trackedDays.filter((day) => day.perfectDay).length,
+        daysWithMisses: trackedDays.filter((day) => day.tasksMissed > 0).length,
+        triggerControlMisses: trackedDays.filter((day) => day.triggerControlMiss).length,
+        shieldProtectedDays: trackedDays.filter((day) => day.shieldProtected).length,
+        taskBreakdown: Object.values(taskTotals).map((task: any) => ({
+          ...task,
+          completionRate: task.marked ? Math.round((task.completed / task.marked) * 100) : null
+        })),
+        currentStreaks: getStreaks(),
+        focus: {
+          sessions: weeklyFocusSessions.length,
+          minutes: Math.round(weeklyFocusSessions.reduce((sum: number, session: any) => sum + (Number(session.durationSeconds) || 0), 0) / 60)
+        },
+        dailyBreakdown: weeklySummary.map(({ taskResults, ...day }) => day)
       };
 
-      const promptText = `Conduct a comprehensive, structured 7-Day Weekly Performance Audit for the user based on this data:
-${JSON.stringify(auditPayload, null, 2)}
-
-Provide an elite, brutally honest yet deeply motivational mentorship report in Hinglish/English with these EXACT markdown sections:
-
-## 🏆 1. WEEK KI SABSE BADI JEET (Top Highlights & Consistency)
-Highlight their best consistent streaks, disciplined days, and top wins this week.
-
-## ⚠️ 2. RED FLAG ZONE (Vulnerabilities & Friction)
-Point out drop-offs, missed days, or patterns where focus slipped. Explain WHY it happened based on the data.
-
-## 🎯 3. 3 ACTIONABLE MICRO-GOALS FOR NEXT WEEK
-Give exactly 3 high-leverage, razor-sharp, realistic micro-goals to dominate next week.
-
-## ⚔️ COACH'S CLOSING WAR CRY
-One short, electrifying sentence of raw motivation.`;
+      const promptText = "Prepare a clear 7-day performance review using only this app data:\n" +
+        JSON.stringify(auditPayload, null, 2) +
+        "\n\nUse these sections:\n" +
+        "## Weekly snapshot\n" +
+        "Summarise the tracked days, completion rate, focus time, and current streaks. Mention untracked days as untracked, not as failures.\n\n" +
+        "## What went well\n" +
+        "Identify strengths that are directly supported by the daily and task-level data.\n\n" +
+        "## What needs attention\n" +
+        "Identify missed habits or Trigger Control misses precisely. Do not invent reasons or claim to know why a miss happened; use a recorded note only when one exists.\n\n" +
+        "## Three realistic actions for next week\n" +
+        "Give exactly three small, measurable actions based on the weakest or most inconsistent areas in the data.\n\n" +
+        "Write naturally in Hinglish or English based on the user's language. Be supportive and honest, not harsh or theatrical. If there is too little tracked data, say so.";
 
       const aiResponse = await callGeminiApi(
         profile.geminiKey,
         [{ role: "user", parts: [{ text: promptText }] }],
-        "You are an elite, world-class Peak Performance & Habit Coach (like David Goggins meets Marcus Aurelius). You deliver clear, actionable, and inspiring guidance without fluff.",
+        "You are the Apex Mind OS AI Coach. Give accurate, evidence-based feedback. Never infer a cause that the supplied data does not establish.",
         false
       );
 
       setWeeklyReviewText(aiResponse);
     } catch (err: any) {
       console.error("Weekly review error:", err);
-      setWeeklyReviewText(`⚠️ AI Review could not be generated: ${err?.message || "Check your network and API key."}`);
+      setWeeklyReviewText("AI Review could not be generated: " + (err?.message || "Check your network and API key."));
     } finally {
       setIsGeneratingWeeklyReview(false);
     }
