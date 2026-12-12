@@ -4720,8 +4720,8 @@ CORE MANNERISMS & ESSENCE:
         const vals = Object.values(data.tasks);
         xCount = vals.filter((v) => v === "X").length;
         oCount = vals.filter((v) => v === "O").length;
-        totalWinsCount += xCount;
         if (historicalTasks && total > 0) {
+          totalWinsCount += xCount;
           totalTasksEvaluated += total;
           if (historicalTasks.every((task: any) => data.tasks[task.id] === "X")) totalPerfectDays++;
         }
