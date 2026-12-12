@@ -112,15 +112,15 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
 
   return (
     <section className="apex-screen apex-screen--battle space-y-5 sm:space-y-6 max-w-5xl mx-auto pb-24">
-      <button type="button" onClick={onBack} className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[9px] font-black uppercase tracking-wider transition-all ${t.cardInner} ${t.textMuted} ${t.borderAccent}`}><ArrowLeft size={14} /> Back to Hub</button>
-      <div className="relative overflow-hidden rounded-[28px] border border-indigo-400/25 bg-gradient-to-br from-[#111a36] via-[#10172b] to-[#19102f] p-5 sm:p-7 shadow-2xl">
-        <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-indigo-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-fuchsia-500/10 blur-3xl" />
+      <button type="button" onClick={onBack} className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[9px] font-black uppercase tracking-wider transition-all ${t.cardInner} ${t.textMuted} ${t.borderAccent}`}><ArrowLeft size={14} /> Back to Home</button>
+      <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#151a2a] via-[#111827] to-[#171526] p-5 sm:p-7 shadow-2xl">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-indigo-500/8 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-fuchsia-500/6 blur-3xl" />
         <div className="relative z-10 flex flex-col gap-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-indigo-300/25 bg-indigo-300/10 px-3 py-1 text-[9px] font-black uppercase tracking-[.18em] text-indigo-200">
-                <Swords size={12} /> Apex Discipline League
+                <Swords size={12} /> Your daily challenges
               </div>
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">Battle Arena</h1>
               <p className="mt-2 max-w-xl text-xs sm:text-sm leading-relaxed text-slate-300">
@@ -136,7 +136,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
             <div className="rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4">
               <Trophy className="mb-2 text-amber-300" size={18} />
               <div className="text-xl sm:text-2xl font-black text-white tabular-nums">{Number(arenaData.totalWins) || 0}</div>
-              <div className="text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Trials cleared</div>
+              <div className="text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Challenges completed</div>
             </div>
             <div className="rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4">
               <Zap className="mb-2 text-cyan-300" size={18} />
@@ -146,7 +146,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
             <div className="rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4">
               <Sparkles className="mb-2 text-fuchsia-300" size={18} />
               <div className="text-xl sm:text-2xl font-black text-white tabular-nums">#{rank}</div>
-              <div className="text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">League tier</div>
+              <div className="text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">Progress level</div>
             </div>
           </div>
         </div>
@@ -171,10 +171,10 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
 
       <div className="flex items-end justify-between gap-3">
         <div>
-          <div className={`text-[9px] font-black uppercase tracking-[.18em] ${t.textAccent}`}>Live missions</div>
-          <h2 className={`mt-1 text-lg sm:text-2xl font-black ${t.textMain} ${t.fontHeading}`}>Choose your trials</h2>
+          <div className={`text-[9px] font-black uppercase tracking-[.18em] ${t.textAccent}`}>Today's challenges</div>
+          <h2 className={`mt-1 text-lg sm:text-2xl font-black ${t.textMain} ${t.fontHeading}`}>Pick a challenge</h2>
         </div>
-        <div className={`rounded-full px-3 py-1.5 text-[8px] font-black uppercase tracking-wider ${t.badge}`}>Resets with your day</div>
+        <div className={`rounded-full px-3 py-1.5 text-[8px] font-black uppercase tracking-wider ${t.badge}`}>New progress each day</div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
@@ -222,7 +222,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
       <div className={`rounded-3xl border p-4 sm:p-5 ${t.cardInner} ${t.borderAccent}`}>
         <div className="flex items-center gap-2">
           <CalendarDays className={t.textAccent} size={18} />
-          <h3 className={`text-xs sm:text-sm font-black uppercase tracking-wider ${t.textMain}`}>7-day consistency circuit</h3>
+          <h3 className={`text-xs sm:text-sm font-black uppercase tracking-wider ${t.textMain}`}>Your last 7 days</h3>
         </div>
         <div className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2">
           {weeklyDays.map((day) => {
