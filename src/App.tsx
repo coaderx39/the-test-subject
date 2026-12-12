@@ -790,7 +790,7 @@ export const RPG_RANKS: RpgRank[] = [
     borderColor: "border-cyan-500/50",
     bgGlow: "rgba(6, 182, 212, 0.2)",
     lore: "Forging mental steel through daily repetitions. Discipline begins to override fleeting emotions.",
-    perk: "Unlocks Two-Box daily reflection mastery & momentum bonus."
+    perk: "Builds consistency through daily practice and reflection."
   },
   {
     tier: 4,
@@ -1209,7 +1209,6 @@ export const FlowingStreakFlame = ({ count = 0, size = "md" }: { count?: number;
 // 🎛️ MODULAR WORKSPACE & FEATURE CUSTOMIZER ENGINE
 // ==========================================
 export interface EnabledFeatures {
-  twoBox: boolean;          // 📦 Two-Box Rule System (Box 1 & Box 2)
   focusChamber: boolean;    // ⚡ Focus Chamber (Pomodoro, DeepFlow & Timers)
   activePlan: boolean;      // 📋 Active Ongoing Plan & History
   aiCoach: boolean;         // 🤖 AI Habit Coach & Reviews
@@ -1225,7 +1224,6 @@ export interface EnabledFeatures {
 }
 
 export const DEFAULT_ENABLED_FEATURES: EnabledFeatures = {
-  twoBox: true,
   focusChamber: true,
   activePlan: true,
   aiCoach: true,
@@ -1256,7 +1254,6 @@ export const FEATURE_PRESETS = [
     icon: "🎓",
     desc: "Only study sessions, habits, class dispatcher & analytics. Zero gaming clutter.",
     features: {
-      twoBox: false,
       focusChamber: true,
       activePlan: false,
       aiCoach: false,
@@ -1276,9 +1273,8 @@ export const FEATURE_PRESETS = [
     name: "Deep Work Monk",
     badge: "RADICAL FOCUS",
     icon: "🧘",
-    desc: "Pure deep work & radical honesty. Only Focus Chamber, Two-Box & Interceptor.",
+    desc: "Pure deep work with Focus Chamber and Urge Interceptor.",
     features: {
-      twoBox: true,
       focusChamber: true,
       activePlan: false,
       aiCoach: false,
@@ -1299,7 +1295,6 @@ export const FEATURE_PRESETS = [
     icon: "⚔️",
     desc: "For competitive achievers: 15-Tier RPG Ranks & Reward Shop.",
     features: {
-      twoBox: true,
       focusChamber: true,
       activePlan: true,
       aiCoach: false,
@@ -1321,7 +1316,6 @@ export const FEATURE_PRESETS = [
     icon: "📚",
     desc: "Knowledge management, study queues, AI Coach & Krishna spiritual mentor.",
     features: {
-      twoBox: false,
       focusChamber: true,
       activePlan: true,
       aiCoach: true,
@@ -1354,14 +1348,6 @@ export const FEATURE_METADATA: {
     name: "Focus Chamber & Timers",
     desc: "Pomodoro, DeepFlow (50/10) & custom countdown focus sessions with fast-forward skip.",
     icon: "⚡",
-  },
-  {
-    key: "twoBox",
-    category: "focus",
-    categoryLabel: "Deep Work & Focus",
-    name: "Two-Box Discipline System",
-    desc: "Radical honesty: Box 1 (Slip-ups) & Box 2 (Victories) with 9 PM cleanup protocol.",
-    icon: "📦",
   },
   {
     key: "dispatcher",
@@ -1715,7 +1701,6 @@ export default function App() {
   const [brainTab, setBrainTab] = useState("dashboard");
 
   useEffect(() => {
-    if (!isFeatureEnabled("twoBox")) setIsTwoBoxModalOpen(false);
     if (!isFeatureEnabled("focusChamber")) setFocusState((p) => ({ ...p, isOpen: false, isRunning: false }));
     if (!isFeatureEnabled("dispatcher")) setIsScheduleModalOpen(false);
     if (!isFeatureEnabled("aiCoach")) { setIsWeeklyReviewOpen(false); if (habitRoute === "coach") setHabitRoute("hub"); }
@@ -1896,14 +1881,6 @@ export default function App() {
     ].slice(-1000));
   };
 
-  // ================= TWO-BOX REFLECTION & 9-10 PM CLEANUP STATE =================
-  const [isTwoBoxModalOpen, setIsTwoBoxModalOpen] = useState(false);
-  const [box1Input, setBox1Input] = useState("");
-  const [box2Input, setBox2Input] = useState("");
-  const [twoBoxRating, setTwoBoxRating] = useState(5);
-  const [twoBoxActiveTab, setTwoBoxActiveTab] = useState<"boxes" | "cleanup" | "trophy">("boxes");
-  const [showTwoBoxGuide, setShowTwoBoxGuide] = useState(false);
-
   // ================= WEEKLY AI PERFORMANCE REVIEW STATE =================
   const [isWeeklyReviewOpen, setIsWeeklyReviewOpen] = useState(false);
   const [weeklyReviewText, setWeeklyReviewText] = useState("");
@@ -1936,16 +1913,6 @@ export default function App() {
   const activeKrishnaRecognitionRef = useRef<any>(null);
 
   const t = (THEMES as any)[profile.activeTheme] || THEMES.brutalist;
-
-  // Sync Two-Box rating with selected date
-  useEffect(() => {
-    const tb = trackerData[selectedDate]?.twoBox;
-    if (tb && typeof tb.rating === "number") {
-      setTwoBoxRating(tb.rating);
-    } else {
-      setTwoBoxRating(5);
-    }
-  }, [selectedDate, trackerData]);
 
   // Cleanup speech recognition on app mode change
   useEffect(() => {
@@ -2178,11 +2145,6 @@ export default function App() {
       title = "Calendar Event";
       if (!icon) icon = "📅";
       type = "schedule";
-    } else if (msg.includes("Cleaned") || msg.includes("Cleanup") || msg.includes("Two-Box") || msg.includes("Box 1") || msg.includes("Box 2")) {
-      category = "Habit Cleanup";
-      title = "Two-Box System";
-      if (!icon) icon = "🧹";
-      type = "success";
     } else if (msg.includes("Focus") || msg.includes("Timer") || msg.includes("Break")) {
       category = "Focus Chamber";
       title = "Focus Session";
@@ -2229,7 +2191,6 @@ export default function App() {
     isScheduleModalOpen,
     isRankRoadmapOpen,
     rankTransitionModal,
-    isTwoBoxModalOpen,
     isWeeklyReviewOpen,
     isNightShiftOpen,
     isFocusOpen: focusState.isOpen,
@@ -2248,7 +2209,6 @@ export default function App() {
       isScheduleModalOpen,
       isRankRoadmapOpen,
       rankTransitionModal,
-      isTwoBoxModalOpen,
       isWeeklyReviewOpen,
       isNightShiftOpen,
       isFocusOpen: focusState.isOpen,
@@ -2269,7 +2229,6 @@ export default function App() {
     if (v.isScheduleModalOpen) parts.push("modal:schedule");
     if (v.isRankRoadmapOpen) parts.push("modal:rank");
     if (v.rankTransitionModal) parts.push("modal:rankTransition");
-    if (v.isTwoBoxModalOpen) parts.push("modal:twoBox");
     if (v.isWeeklyReviewOpen) parts.push("modal:weeklyReview");
     if (v.isNightShiftOpen) parts.push("modal:nightShift");
     if (v.isFocusOpen) parts.push("modal:focus");
@@ -2308,7 +2267,6 @@ export default function App() {
     isScheduleModalOpen,
     isRankRoadmapOpen,
     rankTransitionModal,
-    isTwoBoxModalOpen,
     isWeeklyReviewOpen,
     isNightShiftOpen,
     focusState.isOpen,
@@ -2334,10 +2292,6 @@ export default function App() {
       }
       if (v.rankTransitionModal) {
         setRankTransitionModal(null);
-        return;
-      }
-      if (v.isTwoBoxModalOpen) {
-        setIsTwoBoxModalOpen(false);
         return;
       }
       if (v.isWeeklyReviewOpen) {
@@ -4137,27 +4091,6 @@ CORE MANNERISMS & ESSENCE:
             <div>
               <h3 className={`text-xs sm:text-base font-black ${t.textMain} ${t.fontHeading}`}>Focus Chamber</h3>
               <p className={`text-[8px] sm:text-xs mt-0.5 ${t.textMuted} line-clamp-1`}>Pomodoro & Deep Work.</p>
-            </div>
-          </button>
-
-          )}
-          {/* Two-Box System */}
-          {isFeatureEnabled("twoBox") && (
-          <button
-            onClick={() => setIsTwoBoxModalOpen(true)}
-            className={`p-3.5 sm:p-5 text-left group relative overflow-hidden tap-effect hover-lift rounded-2xl shadow-lg border flex flex-col justify-between ${t.cardInner} hover:${t.borderAccent}`}
-          >
-            <div className="flex items-center justify-between w-full mb-2 sm:mb-3">
-              <div className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shadow-md border ${t.card} ${t.borderAccent}`}>
-                <Layers className={`w-5 h-5 sm:w-6 sm:h-6 ${t.textAccent}`} />
-              </div>
-              <span className={`text-[7px] sm:text-[8px] px-1.5 py-0.5 rounded-full uppercase font-black ${isCleanupHourActive() ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse' : t.badge}`}>
-                {isCleanupHourActive() ? "9PM LIVE" : "2-BOX"}
-              </span>
-            </div>
-            <div>
-              <h3 className={`text-xs sm:text-base font-black ${t.textMain} ${t.fontHeading}`}>Two-Box System</h3>
-              <p className={`text-[8px] sm:text-xs mt-0.5 ${t.textMuted} line-clamp-1`}>Failures & Achievements.</p>
             </div>
           </button>
 
@@ -6574,177 +6507,12 @@ CORE MANNERISMS & ESSENCE:
   };
 
   // ==========================================
-  // GITA & TWO-BOX REFLECTION HELPERS
+  // GITA SHLOKA DISCUSSION HELPER
   // ==========================================
   const discussGitaShloka = (shloka: GitaShloka) => {
     const textPrompt = `प्रणाम सखा! आज के श्लोक (${shloka.chapter}, ${shloka.verse}) "${shloka.sanskrit}" ("${shloka.hindi}") का मेरे आज के दैनिक जीवन और कर्म में क्या व्यावहारिक अर्थ है? कृपया मुझे सरल भाषा में समझाएं।`;
     setKrishnaInput(textPrompt);
     sendKrishnaMessage(textPrompt);
-  };
-
-  const getSelectedTwoBox = () => {
-    const dayRecord = trackerData[selectedDate] || {};
-    const tb = dayRecord.twoBox || {};
-    return {
-      failures: Array.isArray(tb.failures) ? tb.failures : [],
-      achievements: Array.isArray(tb.achievements) ? tb.achievements : [],
-      cleanedFailures: Array.isArray(tb.cleanedFailures) ? tb.cleanedFailures : [],
-      cleanupCompleted: !!tb.cleanupCompleted,
-      rating: typeof tb.rating === "number" ? tb.rating : 5
-    };
-  };
-
-  const isCleanupHourActive = () => {
-    const hr = new Date().getHours();
-    return hr >= 21 && hr <= 23; // 21:00 to 23:59 (9:00 PM to 12:00 AM Midnight)
-  };
-
-  const addBox1Failure = (text: string) => {
-    if (!text.trim()) return;
-    const current = getSelectedTwoBox();
-    const updated = {
-      ...current,
-      failures: [...current.failures, text.trim()]
-    };
-    const dayRecord = trackerData[selectedDate] || { tasks: {}, reasonForO: "", summary: "" };
-    updateTrackerFirebase(selectedDate, { ...dayRecord, twoBox: updated });
-    setBox1Input("");
-    showMessage("🛑 Logged in Box 1: Radical honesty acknowledged.");
-  };
-
-  const removeBox1Failure = (index: number) => {
-    const current = getSelectedTwoBox();
-    const updated = {
-      ...current,
-      failures: current.failures.filter((_: any, i: number) => i !== index)
-    };
-    const dayRecord = trackerData[selectedDate] || { tasks: {}, reasonForO: "", summary: "" };
-    updateTrackerFirebase(selectedDate, { ...dayRecord, twoBox: updated });
-  };
-
-  const addBox2Achievement = (text: string) => {
-    if (!text.trim()) return;
-    const current = getSelectedTwoBox();
-    const updated = {
-      ...current,
-      achievements: [...current.achievements, text.trim()]
-    };
-    const dayRecord = trackerData[selectedDate] || { tasks: {}, reasonForO: "", summary: "" };
-    updateTrackerFirebase(selectedDate, { ...dayRecord, twoBox: updated });
-    setBox2Input("");
-    showMessage("🏆 Logged in Box 2: Victory registered! Keep crushing it.");
-  };
-  const removeBox2Achievement = (index: number) => {
-    const current = getSelectedTwoBox();
-    const updated = {
-      ...current,
-      achievements: current.achievements.filter((_: any, i: number) => i !== index)
-    };
-    const dayRecord = trackerData[selectedDate] || { tasks: {}, reasonForO: "", summary: "" };
-    updateTrackerFirebase(selectedDate, { ...dayRecord, twoBox: updated });
-  };
-
-  const cleanBadHabit = (index: number) => {
-    const current = getSelectedTwoBox();
-    const itemToClean = current.failures[index];
-    if (!itemToClean) return;
-    const updated = {
-      ...current,
-      failures: current.failures.filter((_: any, i: number) => i !== index),
-      cleanedFailures: [...current.cleanedFailures, itemToClean]
-    };
-    const dayRecord = trackerData[selectedDate] || { tasks: {}, reasonForO: "", summary: "" };
-    updateTrackerFirebase(selectedDate, { ...dayRecord, twoBox: updated });
-    updateProfileFirebase({
-      xp: (profile.xp || 0) + 10
-    });
-    showMessage(`🧹 Habit Cleaned: "${itemToClean}" pattern eliminated! (+10 XP)`);
-  };
-
-  const convertBadHabitToWin = (index: number) => {
-    const current = getSelectedTwoBox();
-    const itemToConvert = current.failures[index];
-    if (!itemToConvert) return;
-    const victoryText = `Conquered: ${itemToConvert}`;
-    const updated = {
-      ...current,
-      failures: current.failures.filter((_: any, i: number) => i !== index),
-      achievements: [...current.achievements, victoryText],
-      cleanedFailures: [...current.cleanedFailures, itemToConvert]
-    };
-    const dayRecord = trackerData[selectedDate] || { tasks: {}, reasonForO: "", summary: "" };
-    updateTrackerFirebase(selectedDate, { ...dayRecord, twoBox: updated });
-    updateProfileFirebase({
-      xp: (profile.xp || 0) + 20
-    });
-    showMessage(`✨ Transformed: Slippage converted into an Achievement! (+20 XP)`);
-  };
-
-  const handleSetTwoBoxRating = (starVal: number) => {
-    setTwoBoxRating(starVal);
-    const current = getSelectedTwoBox();
-    const updated = {
-      ...current,
-      rating: starVal,
-    };
-    const dayRecord = trackerData[selectedDate] || { tasks: {}, reasonForO: "", summary: "" };
-    updateTrackerFirebase(selectedDate, { ...dayRecord, twoBox: updated });
-    showMessage(`⭐ Discipline Rating auto-saved: ${starVal}/5 Stars`);
-  };
-
-  const completeDailyCleanup = () => {
-    const current = getSelectedTwoBox();
-    const dayRecord = trackerData[selectedDate] || { tasks: {}, reasonForO: "", summary: "" };
-
-    if (current.cleanupCompleted || dayRecord.twoBoxAudited) {
-      showMessage("✅ Daily Habit Cleanup is already locked in for this date (+30 XP already claimed).");
-      return;
-    }
-
-    const updated = {
-      ...current,
-      cleanupCompleted: true,
-      rating: twoBoxRating
-    };
-    const cleanupNote = `\n\n[📦 The Two-Box System - 9 PM to 12 AM Habit Cleanup]\n🛑 Box 1 (Failures Logged): ${current.failures.length}\n🏆 Box 2 (Achievements Stored): ${current.achievements.length}\n🧹 Cleaned & Conquered: ${current.cleanedFailures.length}\n✨ Daily Status: Habit Cleanup Protocol Executed.`;
-    const updatedSummary = (dayRecord.summary || "") + cleanupNote;
-    updateTrackerFirebase(selectedDate, { ...dayRecord, summary: updatedSummary, twoBox: updated, twoBoxAudited: true });
-    updateProfileFirebase({
-      xp: (profile.xp || 0) + 30
-    });
-    showMessage("🎉 Daily Habit Cleanup Complete! Locked in for tonight (+30 XP)! 🧹✨");
-  };
-
-  const getMonthlyTwoBoxStats = () => {
-    const currentYearMonth = selectedDate.substring(0, 7); // e.g. "2026-09"
-    let totalWins = 0;
-    let totalFailures = 0;
-    let totalCleaned = 0;
-    const allMonthlyAchievements: { date: string; text: string }[] = [];
-
-    Object.keys(trackerData).forEach((dStr) => {
-      if (dStr.startsWith(currentYearMonth)) {
-        const tb = trackerData[dStr]?.twoBox || {};
-        const wins = Array.isArray(tb.achievements) ? tb.achievements : [];
-        const fails = Array.isArray(tb.failures) ? tb.failures : [];
-        const cleans = Array.isArray(tb.cleanedFailures) ? tb.cleanedFailures : [];
-
-        totalWins += wins.length;
-        totalFailures += fails.length;
-        totalCleaned += cleans.length;
-
-        wins.forEach((w: string) => {
-          allMonthlyAchievements.push({ date: dStr, text: w });
-        });
-      }
-    });
-
-    return {
-      totalWins,
-      totalFailures,
-      totalCleaned,
-      allMonthlyAchievements: allMonthlyAchievements.reverse(),
-    };
   };
 
   // ==========================================
@@ -7248,7 +7016,7 @@ One short, electrifying sentence of raw motivation.`;
                 </div>
               </div>
 
-              {/* Action Buttons: Discuss with Krishna & Two-Box Reflection */}
+              {/* Action Button: Discuss with Krishna */}
               <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
                 <button
                   onClick={() => discussGitaShloka(dailyShloka)}
@@ -7258,13 +7026,6 @@ One short, electrifying sentence of raw motivation.`;
                   <span>सखा से इस श्लोक पर चर्चा करें</span>
                 </button>
 
-                <button
-                  onClick={() => setIsTwoBoxModalOpen(true)}
-                  className="py-2.5 px-3.5 rounded-xl bg-[#091630] border border-amber-400/40 text-amber-200 text-xs font-black uppercase tracking-wider hover:bg-[#0f244f] active:scale-95 transition-all flex items-center justify-center gap-1.5 tap-effect"
-                >
-                  <span>📦</span>
-                  <span className="hidden sm:inline">Two-Box Audit</span>
-                </button>
               </div>
             </div>
           );
@@ -8247,7 +8008,7 @@ One short, electrifying sentence of raw motivation.`;
                 }, 3500);
               }
             }}
-            className="fixed top-[calc(env(safe-area-inset-top,0px)+0.65rem)] sm:top-4 left-1/2 z-[300] w-[calc(100%-1.25rem)] max-w-sm sm:max-w-md select-none touch-none pointer-events-auto cursor-grab active:cursor-grabbing"
+            className="fixed top-[calc(env(safe-area-inset-top,0px)+0.5rem)] sm:top-3 left-1/2 z-[300] w-[calc(100%-1.5rem)] max-w-[340px] sm:max-w-sm select-none touch-none pointer-events-auto cursor-grab active:cursor-grabbing"
             style={{
               transform: toastDismissDir === "left"
                 ? "translate3d(calc(-50% - 130vw), 0, 0) rotate(-16deg)"
@@ -8265,16 +8026,9 @@ One short, electrifying sentence of raw motivation.`;
               WebkitTapHighlightColor: "transparent",
             }}
           >
-            <div className="rounded-2xl sm:rounded-3xl p-3 sm:p-3.5 bg-[#0e1628]/95 backdrop-blur-2xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_25px_rgba(245,158,11,0.18)] text-white relative overflow-hidden active:scale-[0.99] transition-transform">
-              {/* Top Notch / Pull Pill with swipe hint */}
-              <div className="flex items-center justify-center gap-1.5 -mt-0.5 mb-2">
-                <span className="text-[7px] text-white/40 tracking-widest font-mono">◂</span>
-                <div className="w-8 h-1 rounded-full bg-white/30"></div>
-                <span className="text-[7px] text-white/40 tracking-widest font-mono">▸</span>
-              </div>
-
+            <div className="rounded-2xl p-2.5 sm:p-3 bg-[#0e1628]/95 backdrop-blur-2xl border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.55)] text-white relative overflow-hidden active:scale-[0.99] transition-transform">
               {/* Header: App Name & Meta */}
-              <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-white/10">
+              <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-white/10">
                 <div className="flex items-center gap-1.5">
                   <AppLogo className="w-4 h-4" glow={false} />
                   <span className="text-[10px] font-black tracking-wider uppercase text-slate-200">
@@ -8302,9 +8056,9 @@ One short, electrifying sentence of raw motivation.`;
               </div>
 
               {/* Content Body: Avatar & Notification Text */}
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-center gap-2">
                 <div
-                  className={`w-9 h-9 rounded-2xl flex items-center justify-center text-lg shrink-0 shadow-inner border ${
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 shadow-inner border ${
                     parsed.type === "xp"
                       ? "bg-amber-500/20 border-amber-500/40 text-amber-300 shadow-amber-500/20"
                       : parsed.type === "shield"
@@ -8320,26 +8074,15 @@ One short, electrifying sentence of raw motivation.`;
                 </div>
 
                 <div className="flex-1 min-w-0 pr-1">
-                  <h4 className="text-xs font-black tracking-wide text-white leading-tight mb-0.5">
+                  <h4 className="text-[11px] font-bold tracking-wide text-white leading-tight mb-0.5">
                     {parsed.title}
                   </h4>
-                  <p className="text-[11px] sm:text-xs text-slate-200 font-medium leading-snug break-words">
+                  <p className="text-[10px] sm:text-[11px] text-slate-200 font-medium leading-snug break-words line-clamp-2">
                     {parsed.body}
                   </p>
                 </div>
               </div>
 
-              {/* Swipe Left/Right Hint & Progress Line */}
-              <div className="mt-2.5 pt-1.5 border-t border-white/5 flex items-center justify-between text-[8px] font-bold uppercase tracking-wider text-slate-400/80">
-                <span className="flex items-center gap-1">
-                  <span className="text-amber-400 animate-swipe-hint">↔</span> Swipe left/right to dismiss
-                </span>
-                <span className="text-[7px] text-slate-500">Tap ✕</span>
-              </div>
-
-              <div className="w-full bg-white/10 h-0.5 rounded-full overflow-hidden mt-1.5">
-                <div className="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 animate-toast-progress"></div>
-              </div>
             </div>
           </div>
         );
@@ -9062,512 +8805,6 @@ One short, electrifying sentence of raw motivation.`;
                 })}
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================== */}
-      {/* 2. THE TWO-BOX REFLECTION & 9 PM – 12 AM CLEANUP SYSTEM */}
-      {/* ========================================== */}
-      {isTwoBoxModalOpen && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200">
-          <div className="w-full max-w-xl rounded-3xl p-4 sm:p-6 shadow-2xl border border-white/10 bg-[#0d1322]/95 text-white relative max-h-[92vh] flex flex-col overflow-hidden">
-            {/* Header */}
-            <div className="flex items-center justify-between pb-3.5 border-b border-white/10 mb-4 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-amber-300 flex items-center justify-center shadow-sm">
-                  <Layers className="w-5 h-5 stroke-[2.2]" />
-                </div>
-                <div>
-                  <h3 className="font-black text-sm sm:text-base uppercase tracking-wider text-white">
-                    The Two-Box System
-                  </h3>
-                  <p className="text-[10px] sm:text-xs text-slate-400 font-medium">
-                    Radical Honesty & Daily Night Cleanup
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                  {selectedDate}
-                </span>
-                <button
-                  onClick={() => setIsTwoBoxModalOpen(false)}
-                  className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600 text-slate-300 hover:text-white transition-all tap-effect"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
-
-            {/* Navigation Tabs & Body */}
-            {(() => {
-              const twoBoxData = getSelectedTwoBox();
-              const monthlyStats = getMonthlyTwoBoxStats();
-              const isCleanupLive = isCleanupHourActive();
-              const isAlreadyAudited = !!twoBoxData.cleanupCompleted || !!(trackerData[selectedDate]?.twoBoxAudited);
-
-              return (
-                <div className="flex flex-col flex-1 overflow-hidden">
-                  {/* Segmented Tab Controls */}
-                  <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-800 mb-3 shrink-0">
-                    <button
-                      onClick={() => setTwoBoxActiveTab("boxes")}
-                      className={`py-2 text-[11px] sm:text-xs font-black uppercase rounded-xl transition-all tap-effect flex items-center justify-center gap-1.5 ${
-                        twoBoxActiveTab === "boxes"
-                          ? "bg-amber-400 text-black shadow-md"
-                          : "text-slate-400 hover:text-white"
-                      }`}
-                    >
-                      <span>📦 1. Boxes</span>
-                      <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${twoBoxActiveTab === "boxes" ? "bg-black/20 text-black" : "bg-slate-800 text-slate-300"}`}>
-                        {twoBoxData.failures.length + twoBoxData.achievements.length}
-                      </span>
-                    </button>
-
-                    <button
-                      onClick={() => setTwoBoxActiveTab("cleanup")}
-                      className={`py-2 text-[11px] sm:text-xs font-black uppercase rounded-xl transition-all tap-effect flex items-center justify-center gap-1.5 ${
-                        twoBoxActiveTab === "cleanup"
-                          ? "bg-amber-400 text-black shadow-md"
-                          : "text-slate-400 hover:text-white"
-                      }`}
-                    >
-                      <span>🧹 2. Cleanup</span>
-                      {isCleanupLive ? (
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                      ) : (
-                        twoBoxData.failures.length > 0 && (
-                          <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${twoBoxActiveTab === "cleanup" ? "bg-black/20 text-black" : "bg-rose-500/20 text-rose-300 border border-rose-500/40"}`}>
-                            {twoBoxData.failures.length}
-                          </span>
-                        )
-                      )}
-                    </button>
-
-                    <button
-                      onClick={() => setTwoBoxActiveTab("trophy")}
-                      className={`py-2 text-[11px] sm:text-xs font-black uppercase rounded-xl transition-all tap-effect flex items-center justify-center gap-1.5 ${
-                        twoBoxActiveTab === "trophy"
-                          ? "bg-amber-400 text-black shadow-md"
-                          : "text-slate-400 hover:text-white"
-                      }`}
-                    >
-                      <span>🏆 3. Trophy</span>
-                      <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${twoBoxActiveTab === "trophy" ? "bg-black/20 text-black" : "bg-slate-800 text-slate-300"}`}>
-                        {monthlyStats.totalWins}
-                      </span>
-                    </button>
-                  </div>
-
-                  {/* Toggleable Quick Tutorial & Guide Banner */}
-                  <div className="mb-3 shrink-0">
-                    <button
-                      onClick={() => setShowTwoBoxGuide(!showTwoBoxGuide)}
-                      className="w-full py-2 px-3 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-amber-300 text-[11px] font-bold flex items-center justify-between transition-all tap-effect"
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <Sparkles size={13} className="text-amber-400" />
-                        {showTwoBoxGuide ? "Hide Quick Guide" : "💡 How to Use the Two-Box System (Quick Guide & Tutorial)"}
-                      </span>
-                      <span className="text-[10px] bg-amber-400/20 px-2 py-0.5 rounded-md font-bold">
-                        {showTwoBoxGuide ? "▲ Close" : "▼ Open Tutorial"}
-                      </span>
-                    </button>
-
-                    {showTwoBoxGuide && (
-                      <div className="mt-2 p-3.5 rounded-2xl bg-slate-900/95 border border-amber-400/40 space-y-2.5 text-xs text-slate-200 animate-in fade-in duration-200 max-h-60 overflow-y-auto">
-                        <div className="font-black text-amber-300 uppercase tracking-wide flex items-center gap-1 text-[11px]">
-                          <span>📖</span> Simple 3-Step Routine:
-                        </div>
-                        <div className="space-y-2 text-[11px] leading-relaxed">
-                          <div className="p-2 rounded-xl bg-rose-950/30 border border-rose-500/30">
-                            <span className="font-bold text-rose-300 block mb-0.5">Step 1 • Box 1 (🛑 Mistakes / Distractions):</span>
-                            Din bhar mein jo bhi distractions ya mistakes huye (jaise reels scroll karna, study skip karna) unhe yahan type karke <span className="font-bold text-white bg-rose-600 px-1 py-0.2 rounded text-[10px]">+ Log</span> dabao.
-                          </div>
-                          <div className="p-2 rounded-xl bg-emerald-950/30 border border-emerald-500/30">
-                            <span className="font-bold text-emerald-300 block mb-0.5">Step 2 • Box 2 (🏆 Wins / Victories):</span>
-                            Jo bhi productive kaam ya victories huye (jaise 2 ghante focus study, gym, urge control) unhe yahan type karke <span className="font-bold text-black bg-emerald-400 px-1 py-0.2 rounded text-[10px]">+ Win</span> dabao.
-                          </div>
-                          <div className="p-2 rounded-xl bg-amber-950/30 border border-amber-500/30">
-                            <span className="font-bold text-amber-300 block mb-0.5">Step 3 • Night Cleanup (9 PM – 12 AM):</span>
-                            Raat ko <span className="font-bold text-amber-400">🧹 Cleanup</span> tab kholo:
-                            <ul className="list-disc list-inside mt-1 space-y-1 text-slate-300 pl-1">
-                              <li><span className="text-rose-300 font-bold">🧹 Clean (+10 XP):</span> Apni mistake ko forgive karke eliminate karo.</li>
-                              <li><span className="text-emerald-300 font-bold">⚡ To Win (+20 XP):</span> Mistake ko lesson/victory mein convert karke Box 2 mein bhejo!</li>
-                              <li><span className="text-teal-300 font-bold">✨ Complete Daily Cleanup (+30 XP):</span> Sab clean hone ke baad final lock-in karo aur +30 XP lo!</li>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Tab Contents (Scrollable Container) */}
-                  <div className="flex-1 overflow-y-auto pr-1 space-y-4">
-                    {/* TAB 1: THE TWO BOXES */}
-                    {twoBoxActiveTab === "boxes" && (
-                      <div className="space-y-4 animate-in fade-in duration-200">
-                        {/* Status bar */}
-                        <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                            <Layers size={13} className="text-amber-400" /> Daily Honesty Log
-                          </span>
-                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                            isCleanupLive
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 animate-pulse"
-                              : isAlreadyAudited
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                              : "bg-slate-800 text-slate-400 border border-slate-700"
-                          }`}>
-                            {isCleanupLive ? "🟢 9 PM Cleanup Live" : isAlreadyAudited ? "✅ Cleaned Today" : "⏳ 9 PM Cleanup"}
-                          </span>
-                        </div>
-
-                        {/* Box 1: Slip-ups & Distractions */}
-                        <div className="p-3.5 sm:p-4 rounded-2xl border border-rose-500/30 bg-rose-950/20 shadow-sm space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-black uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
-                              <span>🛑</span> Box 1: Slip-Ups & Distractions
-                            </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                              {twoBoxData.failures.length} Logged
-                            </span>
-                          </div>
-
-                          {/* Input row */}
-                          <div className="flex gap-2">
-                            <input
-                              type="text"
-                              value={box1Input}
-                              onChange={(e) => setBox1Input(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") addBox1Failure(box1Input);
-                              }}
-                              placeholder="Log slip (e.g., scrolled reels for 30 min)..."
-                              className="flex-1 px-3 py-2 text-xs rounded-xl bg-black/40 border border-rose-500/40 text-white placeholder:text-slate-500 outline-none focus:border-rose-400 transition-colors font-medium"
-                            />
-                            <button
-                              onClick={() => addBox1Failure(box1Input)}
-                              className="px-3 py-2 text-xs font-black uppercase rounded-xl bg-rose-500 hover:bg-rose-600 text-white tap-effect shrink-0 shadow-sm"
-                            >
-                              + Log
-                            </button>
-                          </div>
-
-                          {/* List of failures */}
-                          <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                            {twoBoxData.failures.length === 0 ? (
-                              <div className="p-3 text-center border border-dashed border-rose-500/20 bg-rose-950/10 rounded-xl">
-                                <p className="text-[11px] text-slate-400 font-medium">
-                                  No slip-ups logged today. Practice radical honesty.
-                                </p>
-                              </div>
-                            ) : (
-                              twoBoxData.failures.map((f: string, i: number) => (
-                                <div
-                                  key={i}
-                                  className="p-2.5 rounded-xl border border-rose-500/30 bg-rose-950/30 flex items-center justify-between gap-2"
-                                >
-                                  <span className="text-xs text-rose-100 font-medium break-words flex-1 flex items-start gap-1.5">
-                                    <span className="text-rose-400 font-bold">•</span> {f}
-                                  </span>
-                                  <button
-                                    onClick={() => removeBox1Failure(i)}
-                                    className="text-rose-400 hover:text-white p-1 tap-effect shrink-0"
-                                    title="Delete entry"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Box 2: Daily Wins & Achievements */}
-                        <div className="p-3.5 sm:p-4 rounded-2xl border border-emerald-500/30 bg-emerald-950/20 shadow-sm space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                              <span>🏆</span> Box 2: Wins & Victories
-                            </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                              {twoBoxData.achievements.length} Wins
-                            </span>
-                          </div>
-
-                          {/* Input row */}
-                          <div className="flex gap-2">
-                            <input
-                              type="text"
-                              value={box2Input}
-                              onChange={(e) => setBox2Input(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter") addBox2Achievement(box2Input);
-                              }}
-                              placeholder="Log win (e.g., 2 hrs deep focus, urge defeated)..."
-                              className="flex-1 px-3 py-2 text-xs rounded-xl bg-black/40 border border-emerald-500/40 text-white placeholder:text-slate-500 outline-none focus:border-emerald-400 transition-colors font-medium"
-                            />
-                            <button
-                              onClick={() => addBox2Achievement(box2Input)}
-                              className="px-3 py-2 text-xs font-black uppercase rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black tap-effect shrink-0 shadow-sm font-bold"
-                            >
-                              + Win
-                            </button>
-                          </div>
-
-                          {/* List of achievements */}
-                          <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                            {twoBoxData.achievements.length === 0 ? (
-                              <div className="p-3 text-center border border-dashed border-emerald-500/20 bg-emerald-950/10 rounded-xl">
-                                <p className="text-[11px] text-slate-400 font-medium">
-                                  No wins logged yet. Register your first victory!
-                                </p>
-                              </div>
-                            ) : (
-                              twoBoxData.achievements.map((a: string, i: number) => (
-                                <div
-                                  key={i}
-                                  className="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-950/30 flex items-center justify-between gap-2"
-                                >
-                                  <span className="text-xs text-emerald-100 font-medium break-words flex-1 flex items-start gap-1.5">
-                                    <span className="text-yellow-400 font-bold">⭐</span> {a}
-                                  </span>
-                                  <button
-                                    onClick={() => removeBox2Achievement(i)}
-                                    className="text-emerald-400 hover:text-white p-1 tap-effect shrink-0"
-                                    title="Delete entry"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Discipline Rating & Quick CTA */}
-                        <div className="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-                          <span className="text-xs font-black uppercase tracking-wider text-slate-300">
-                            Discipline Rating:
-                          </span>
-                          <div className="flex items-center gap-1">
-                            {[1, 2, 3, 4, 5].map((starVal) => (
-                              <button
-                                key={starVal}
-                                type="button"
-                                onClick={() => handleSetTwoBoxRating(starVal)}
-                                className={`text-lg transition-transform hover:scale-125 tap-effect ${
-                                  twoBoxRating >= starVal
-                                    ? "text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.6)]"
-                                    : "text-slate-600"
-                                }`}
-                              >
-                                ★
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <button
-                          onClick={() => setTwoBoxActiveTab("cleanup")}
-                          className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-black font-black text-xs uppercase tracking-wider shadow-md tap-effect flex items-center justify-center gap-1.5"
-                        >
-                          <Sparkles size={14} /> Open Night Cleanup Window 🧹 →
-                        </button>
-                      </div>
-                    )}
-
-                    {/* TAB 2: NIGHT CLEANUP PROTOCOL */}
-                    {twoBoxActiveTab === "cleanup" && (
-                      <div className="space-y-4 animate-in fade-in duration-200">
-                        {/* Protocol Banner */}
-                        <div className={`p-3.5 sm:p-4 rounded-2xl border ${
-                          isCleanupLive
-                            ? "border-emerald-400/80 bg-emerald-950/30 shadow-[0_0_20px_rgba(52,211,153,0.15)]"
-                            : "border-amber-400/40 bg-amber-950/20"
-                        }`}>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className={`text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${
-                              isCleanupLive ? "text-emerald-300" : "text-amber-300"
-                            }`}>
-                              <span>🧹</span> 9:00 PM – 12:00 AM Cleanup Protocol
-                            </span>
-                            <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full uppercase ${
-                              isCleanupLive
-                                ? "bg-emerald-400 text-black font-black shadow-sm"
-                                : "bg-amber-400/20 text-amber-300 border border-amber-400/40"
-                            }`}>
-                              {isCleanupLive ? "🟢 Live Now" : "⏳ 9 PM - 12 AM"}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-300 leading-relaxed font-medium">
-                            Review Box 1 slips. Eliminate bad habit triggers and transform mistakes into clean wins before sleep.
-                          </p>
-                        </div>
-
-                        {/* Active Failures to Clean */}
-                        <div className="space-y-2.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-black uppercase tracking-wider text-slate-200">
-                              Active Slips to Review ({twoBoxData.failures.length}):
-                            </span>
-                          </div>
-
-                          {twoBoxData.failures.length === 0 ? (
-                            <div className="p-5 text-center rounded-2xl border border-dashed border-emerald-500/30 bg-emerald-950/20">
-                              <span className="text-2xl block mb-1.5">🎉</span>
-                              <p className="text-xs font-bold text-emerald-300">
-                                All bad habits cleaned or none logged today!
-                              </p>
-                              <p className="text-[10px] mt-0.5 text-slate-400 font-medium">
-                                Box 1 is clean and Box 2 is primed with your victories.
-                              </p>
-                            </div>
-                          ) : (
-                            twoBoxData.failures.map((failItem: string, idx: number) => (
-                              <div
-                                key={idx}
-                                className="p-3 rounded-2xl border border-slate-800 bg-slate-900/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm"
-                              >
-                                <div className="flex items-start gap-2">
-                                  <span className="text-rose-400 font-bold">•</span>
-                                  <span className="text-xs font-semibold text-slate-100 leading-relaxed break-words">
-                                    {failItem}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
-                                  <button
-                                    onClick={() => cleanBadHabit(idx)}
-                                    className="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white border border-rose-500/40 text-[10px] font-black uppercase tap-effect flex items-center gap-1 transition-all"
-                                    title="Strike through & eliminate this habit"
-                                  >
-                                    <span>🧹 Clean (+10 XP)</span>
-                                  </button>
-                                  <button
-                                    onClick={() => convertBadHabitToWin(idx)}
-                                    className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-200 hover:text-black border border-emerald-500/40 text-[10px] font-black uppercase tap-effect flex items-center gap-1 transition-all"
-                                    title="Convert this slip into a victory in Box 2"
-                                  >
-                                    <span>⚡ To Win (+20 XP)</span>
-                                  </button>
-                                </div>
-                              </div>
-                            ))
-                          )}
-                        </div>
-
-                        {/* Cleaned Habits History Today */}
-                        {twoBoxData.cleanedFailures.length > 0 && (
-                          <div className="p-3 rounded-2xl border border-emerald-500/30 bg-emerald-950/20 space-y-2">
-                            <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                              <CheckCircle2 size={13} /> Conquered & Cleaned Today ({twoBoxData.cleanedFailures.length}):
-                            </span>
-                            <div className="space-y-1">
-                              {twoBoxData.cleanedFailures.map((cItem: string, cIdx: number) => (
-                                <div key={cIdx} className="text-[11px] text-emerald-200/80 font-medium flex items-center gap-1.5 line-through">
-                                  <span className="text-emerald-400 font-bold">✓</span> {cItem}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Single Daily Cleanup Button (Prevents Unlimited XP Exploitation) */}
-                        {isAlreadyAudited ? (
-                          <div className="w-full py-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-500/60 text-emerald-300 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm">
-                            <CheckCircle2 size={16} /> Daily Cleanup Locked In (+30 XP Claimed)
-                          </div>
-                        ) : (
-                          <button
-                            onClick={completeDailyCleanup}
-                            className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500 hover:from-emerald-300 hover:to-teal-300 text-black font-black text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(52,211,153,0.3)] tap-effect flex items-center justify-center gap-2"
-                          >
-                            <Sparkles size={16} /> Complete Daily Cleanup & Lock In (+30 XP)
-                          </button>
-                        )}
-                      </div>
-                    )}
-
-                    {/* TAB 3: TROPHY WALL */}
-                    {twoBoxActiveTab === "trophy" && (
-                      <div className="space-y-4 animate-in fade-in duration-200">
-                        {/* KPI Metric Cards */}
-                        <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                          <div className="p-3 sm:p-3.5 rounded-2xl border border-amber-400/30 bg-slate-900/90 text-center shadow-sm">
-                            <span className="text-xl block mb-0.5">🏆</span>
-                            <span className="text-xl sm:text-2xl font-black block text-amber-300">
-                              {monthlyStats.totalWins}
-                            </span>
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">
-                              Box 2 Wins
-                            </span>
-                          </div>
-
-                          <div className="p-3 sm:p-3.5 rounded-2xl border border-emerald-400/30 bg-slate-900/90 text-center shadow-sm">
-                            <span className="text-xl block mb-0.5">🧹</span>
-                            <span className="text-xl sm:text-2xl font-black block text-emerald-400">
-                              {monthlyStats.totalCleaned}
-                            </span>
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">
-                              Cleaned
-                            </span>
-                          </div>
-
-                          <div className="p-3 sm:p-3.5 rounded-2xl border border-cyan-400/30 bg-slate-900/90 text-center shadow-sm">
-                            <span className="text-xl block mb-0.5">⚡</span>
-                            <span className="text-xl sm:text-2xl font-black block text-cyan-300">
-                              {monthlyStats.totalWins + monthlyStats.totalCleaned > 0
-                                ? Math.round(
-                                    (monthlyStats.totalWins /
-                                      (monthlyStats.totalWins + monthlyStats.totalFailures || 1)) *
-                                      100
-                                  )
-                                : 100}
-                              %
-                            </span>
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">
-                              Win Rate
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Victory Stream */}
-                        <div className="space-y-2">
-                          <span className="text-xs font-black uppercase tracking-wider text-slate-200">
-                            This Month's Victory Wall ({monthlyStats.allMonthlyAchievements.length}):
-                          </span>
-                          <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-                            {monthlyStats.allMonthlyAchievements.length === 0 ? (
-                              <div className="p-6 text-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/60">
-                                <span className="text-2xl block mb-1 opacity-60">📜</span>
-                                <p className="text-xs font-bold text-slate-300">No achievements recorded this month yet.</p>
-                                <p className="text-[10px] mt-0.5 text-slate-400 font-medium">Log your wins in Box 2 to build your victory momentum!</p>
-                              </div>
-                            ) : (
-                              monthlyStats.allMonthlyAchievements.map((item, mIdx) => (
-                                <div
-                                  key={mIdx}
-                                  className="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-950/30 flex items-center justify-between gap-2 shadow-sm"
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-yellow-400 text-sm">⭐</span>
-                                    <span className="text-xs text-slate-100 font-semibold">{item.text}</span>
-                                  </div>
-                                  <span className="text-[10px] font-mono text-emerald-300 font-bold px-1.5 py-0.5 rounded bg-black/40 border border-emerald-500/30 shrink-0">
-                                    {item.date}
-                                  </span>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })()}
           </div>
         </div>
       )}
