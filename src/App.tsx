@@ -3891,7 +3891,7 @@ CORE MANNERISMS & ESSENCE:
     conversationsOverride?: KrishnaConversation[]
   ) => {
     const text = (textToSend !== undefined ? textToSend : krishnaInput).trim();
-    if (!text) return;
+    if (!text || isKrishnaTyping) return;
 
     if (!profile.geminiKey) {
       showMessage("Please add your Gemini API key in Settings first.");
@@ -3941,7 +3941,7 @@ CORE MANNERISMS & ESSENCE:
 
     // Build alternating history for Gemini API
     const formattedHistory: any[] = [];
-    for (const msg of activeConv.messages) {
+    for (const msg of activeConv.messages.slice(-24)) {
       if (msg.role === "user") {
         if (formattedHistory.length === 0 || formattedHistory[formattedHistory.length - 1].role === "model") {
           formattedHistory.push({ role: "user", parts: [{ text: msg.text }] });
@@ -3987,7 +3987,7 @@ CORE MANNERISMS & ESSENCE:
       const errorMessage: KrishnaMessage = {
         id: `k_msg_${Date.now()}_err`,
         role: "model",
-        text: `हे सखे! संपर्क में क्षणिक व्यवधान आया है (${e?.message || "Check Gemini API Key in settings"}). तनिक धैर्य रखो और पुनः कहो, मैं सदैव तुम्हारे साथ हूँ। 🪶`,
+        text: "अभी उत्तर नहीं मिल पाया। कृपया अपना इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें। 🪶",
         timestamp: new Date().toISOString()
       };
 
@@ -6301,12 +6301,12 @@ Rules:
               <button onClick={resetFeatureSettings} className={`px-3 py-2 rounded-xl border text-[9px] font-black uppercase tap-effect ${t.cardInner} ${t.textMuted} ${t.borderAccent}`}>Reset All</button>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {FEATURE_PRESETS.map((preset) => <button key={preset.id} onClick={() => applyFeaturePreset(preset)} className={`p-3 rounded-2xl border text-left tap-effect ${t.cardInner} ${t.borderAccent}`}><div className="text-xl">{preset.icon}</div><div className={`text-[10px] sm:text-xs font-black uppercase ${t.textMain}`}>{preset.name}</div><div className={`text-[8px] mt-1 ${t.textMuted}`}>{preset.desc}</div></button>)}
+              {FEATURE_PRESETS.map((preset) => <button key={preset.id} type="button" onClick={() => applyFeaturePreset(preset)} className={`p-3 rounded-2xl border text-left tap-effect ${t.cardInner} ${t.borderAccent}`}><div className="text-xl">{preset.icon}</div><div className={`text-[10px] sm:text-xs font-black uppercase ${t.textMain}`}>{preset.name}</div><div className={`text-[8px] mt-1 ${t.textMuted}`}>{preset.desc}</div></button>)}
             </div>
           </div>
           <div className={`p-3 rounded-2xl border ${t.cardInner} ${t.borderAccent}`}>
             <div className="flex gap-1.5 overflow-x-auto hide-scrollbar">
-              {[{id:"all",label:"ALL"},{id:"focus",label:"FOCUS"},{id:"gamify",label:"GAMIFICATION"},{id:"ai",label:"AI & MODES"},{id:"core",label:"CORE"}].map((tab) => <button key={tab.id} onClick={() => setFeatureCategoryFilter(tab.id as any)} className={`px-3 py-2 rounded-xl text-[9px] font-black uppercase whitespace-nowrap tap-effect ${featureCategoryFilter === tab.id ? t.btnPrimary : t.cardInner + " " + t.textMuted}`}>{tab.label}</button>)}
+              {[{id:"all",label:"ALL"},{id:"focus",label:"FOCUS"},{id:"gamify",label:"GAMIFICATION"},{id:"ai",label:"AI & MODES"},{id:"core",label:"CORE"}].map((tab) => <button key={tab.id} type="button" aria-pressed={featureCategoryFilter === tab.id} onClick={() => setFeatureCategoryFilter(tab.id as any)} className={`px-3 py-2 rounded-xl text-[9px] font-black uppercase whitespace-nowrap tap-effect ${featureCategoryFilter === tab.id ? t.btnPrimary : t.cardInner + " " + t.textMuted}`}>{tab.label}</button>)}
             </div>
           </div>
           {Object.entries(grouped).map(([category, features]) => (
@@ -6448,6 +6448,8 @@ Rules:
                 return (
                   <button
                     key={themeOption.id}
+                    type="button"
+                    aria-pressed={isActive}
                     onClick={() => {
                       updateProfileFirebase({ activeTheme: themeOption.id });
                       showMessage(`Theme set to ${themeOption.name}`);
@@ -7616,6 +7618,7 @@ Rules:
                     : "bg-[#0d2040] hover:bg-[#142e5c] border border-amber-400/30 text-amber-300"
                 }`}
                 title="Voice Input (Hindi/English)"
+                aria-label="Use voice input for My Krishna"
               >
                 <Mic size={18} />
               </button>
@@ -7638,6 +7641,7 @@ Rules:
               {/* Send Button */}
               <button
                 type="button"
+                aria-label="Send message to My Krishna"
                 onClick={() => sendKrishnaMessage()}
                 disabled={isKrishnaTyping || !krishnaInput.trim()}
                 className="px-5 sm:px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-black font-black tap-effect transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.4)] flex-shrink-0 active:scale-95"
@@ -7692,7 +7696,7 @@ Rules:
                   My Schedule
                 </h3>
                 <p className={`text-xs font-medium ${t.textMuted}`}>
-                  Events appear on their scheduled date • Browser alerts while the app is open
+                  Events appear on their scheduled date • Alerts while the app is open
                 </p>
               </div>
             </div>
