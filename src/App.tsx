@@ -2573,6 +2573,18 @@ export default function App() {
   // ==========================================
   // DUAL SAVE WRAPPERS
   // ==========================================
+  const persistCloudDocument = async (collectionName: string, documentId: string, data: any) => {
+    if (!user || !db) return true;
+    try {
+      await setDoc(doc(db, "artifacts", appId, "users", user.uid, collectionName, documentId), data, { merge: true });
+      return true;
+    } catch (error) {
+      console.error("Cloud sync failed:", error);
+      showMessage("Saved on this device, but not synced to cloud. Check your connection before switching devices.");
+      return false;
+    }
+  };
+
   const updateProfileFirebase = async (updates: any) => {
     const oldRankData = getPlayerRankData(profile.stars, profile.xp);
     const newProfile = { ...profile, ...updates };
@@ -2607,7 +2619,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    if (user && db) { await setDoc(doc(db, "artifacts", appId, "users", user.uid, "rpg_profile", "data"), newProfile, { merge: true }); }
+    await persistCloudDocument("rpg_profile", "data", newProfile);
   };
 
   const updateBrainFirebase = async (updates: any) => {
@@ -2618,7 +2630,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    if (user && db) { await setDoc(doc(db, "artifacts", appId, "users", user.uid, "second_brain", "data"), newBrain, { merge: true }); }
+    await persistCloudDocument("second_brain", "data", newBrain);
   };
 
   const updateKrishnaFirebase = async (updates: Partial<KrishnaState>) => {
@@ -2629,9 +2641,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    if (user && db) {
-      await setDoc(doc(db, "artifacts", appId, "users", user.uid, "my_krishna", "data"), newKrishna, { merge: true });
-    }
+    await persistCloudDocument("my_krishna", "data", newKrishna);
   };
 
   const updateTrackerFirebase = async (dateStr: string, updatedRecord: any) => {
@@ -2644,9 +2654,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    if (user && db) {
-      await setDoc(doc(db, "artifacts", appId, "users", user.uid, "tracker_data", dateStr), merged, { merge: true });
-    }
+    await persistCloudDocument("tracker_data", dateStr, merged);
   };
 
   const saveDayData = async (dateStr: string, tasks: any, reason?: string, summary?: string, star?: boolean, snapshot?: any, extraFlags?: any) => {
@@ -2667,7 +2675,7 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    if (user && db) await setDoc(doc(db, "artifacts", appId, "users", user.uid, "tracker_data", dateStr), updatedDay, { merge: true });
+    await persistCloudDocument("tracker_data", dateStr, updatedDay);
   };
 
 
