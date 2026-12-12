@@ -8691,7 +8691,7 @@ CORE MANNERISMS & ESSENCE:
                       }`}
                     >
                       <tab.icon size={18} className={brainTab === tab.id ? 'stroke-[2.5]' : 'stroke-2'} />
-                      <span className="text-[7px] sm:text-[9px] font-black uppercase tracking-wider truncate max-w-full">{tab.label}</span>
+                      <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.02em] leading-tight truncate max-w-full">{tab.label}</span>
                     </button>
                   ))}
                 </div>
@@ -8707,7 +8707,7 @@ CORE MANNERISMS & ESSENCE:
       {/* 1. FOCUS CHAMBER — REDESIGNED FLIP CLOCK + STATS */}
       {/* ========================================== */}
       {isFeatureEnabled("focusChamber") && focusState.isOpen && (
-        <div className="focus-chamber-overlay fixed inset-0 z-[110] bg-[#d8c4a4]/75 backdrop-blur-xl animate-in fade-in duration-300 p-0 sm:p-3">
+        <div role="dialog" aria-modal="true" aria-label="Focus Chamber" className="focus-chamber-overlay fixed inset-0 z-[110] bg-[#d8c4a4]/75 backdrop-blur-xl animate-in fade-in duration-300 p-0 sm:p-3">
           <div className="focus-chamber-surface h-full w-full overflow-y-auto bg-[#f4dfb8] text-[#2f2f2f] sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-white/60">
             {(() => {
               const pad = (n: number) => n.toString().padStart(2, "0");
@@ -8785,7 +8785,7 @@ CORE MANNERISMS & ESSENCE:
                     <button onClick={() => { exitFocusFullscreen(); setFocusState((prev) => ({ ...prev, isOpen: false, isRunning: false })); }} className="flex items-center gap-2 rounded-full bg-[#f9ead0]/90 px-4 py-2 text-sm font-bold shadow-sm border border-white/70">
                       <span className="h-2.5 w-2.5 rounded-full bg-[#f3b64b]" /> focus chamber <ChevronRight size={15} className="text-[#8b7a61]" />
                     </button>
-                    <button onClick={() => setFocusView("stats")} className="rounded-full bg-[#f9ead0]/90 p-3 shadow-sm border border-white/70"><BarChart2 size={19} /></button>
+                    <button onClick={() => setFocusView("stats")} aria-label="Open focus statistics" title="Statistics" className="rounded-full bg-[#f9ead0]/90 p-3 shadow-sm border border-white/70"><BarChart2 size={19} /></button>
                   </div>
 
                   <div className="focus-timer-content flex flex-1 flex-col items-center justify-center px-3 py-8 sm:px-8">
@@ -8797,7 +8797,7 @@ CORE MANNERISMS & ESSENCE:
 
                     <div className="focus-mode-row mb-4 flex flex-wrap justify-center gap-2">
                       {(["pomodoro", "deepflow", "timer", "stopwatch"] as const).map((mode) => (
-                        <button key={mode} onClick={() => switchFocusMode(mode)} className={"rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all " + (focusState.mode === mode ? "bg-[#efc36d] text-[#493b27] shadow-sm" : "bg-[#f9ead0]/70 text-[#85745d]")}>
+                        <button key={mode} type="button" aria-pressed={focusState.mode === mode} onClick={() => switchFocusMode(mode)} className={"rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-wider transition-all " + (focusState.mode === mode ? "bg-[#efc36d] text-[#493b27] shadow-sm" : "bg-[#f9ead0]/70 text-[#85745d]")}>
                           {mode === "deepflow" ? "deep flow" : mode}
                         </button>
                       ))}
@@ -8846,8 +8846,8 @@ CORE MANNERISMS & ESSENCE:
 
                     <div className="focus-nav mt-6 flex items-center gap-3">
                       <button onClick={() => setFocusView("settings")} className="rounded-2xl bg-[#f9ead0]/90 p-3 border border-white/70 active:scale-95 transition-transform" title="Focus settings" aria-label="Focus settings"><Sliders size={19} /></button>
-                      <button onClick={() => setFocusView("stats")} className="rounded-2xl bg-[#f9ead0]/90 p-3 border border-white/70"><BarChart2 size={19} /></button>
-                      <button onClick={() => setFocusView("history")} className="rounded-2xl bg-[#f9ead0]/90 p-3 border border-white/70"><History size={19} /></button>
+                      <button onClick={() => setFocusView("stats")} aria-label="Open focus statistics" title="Statistics" className="rounded-2xl bg-[#f9ead0]/90 p-3 border border-white/70"><BarChart2 size={19} /></button>
+                      <button onClick={() => setFocusView("history")} aria-label="Open focus history" title="History" className="rounded-2xl bg-[#f9ead0]/90 p-3 border border-white/70"><History size={19} /></button>
                     </div>
                     <div className="mt-1 flex gap-8 text-[10px] font-bold text-[#8c7a60]"><span>Settings</span><span>Stats</span><span>History</span></div>
                   </div>
