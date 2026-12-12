@@ -2667,6 +2667,57 @@ export default function App() {
     }
   };
 
+  // Retry locally retained cloud patches when connectivity returns.
+  useEffect(() => {
+    if (!user || !db) return;
+
+    let retrying = false;
+    const retryPendingCloudPatches = async () => {
+      if (retrying || !navigator.onLine) return;
+      retrying = true;
+      try {
+        const pendingEntries = Object.entries(pendingCloudPatchesRef.current);
+        for (const [pendingKey, pendingValue] of pendingEntries) {
+          const separatorIndex = pendingKey.indexOf("/");
+          if (separatorIndex <= 0) continue;
+
+          const collectionName = pendingKey.slice(0, separatorIndex);
+          const documentId = pendingKey.slice(separatorIndex + 1);
+          const patchSnapshot = pendingValue.patch;
+          const revisionSnapshot = pendingValue.revision;
+
+          const write = cloudWriteQueueRef.current.then(async () => {
+            await setDoc(
+              doc(db, "artifacts", appId, "users", user.uid, collectionName, documentId),
+              patchSnapshot,
+              { merge: true }
+            );
+            if (pendingCloudPatchesRef.current[pendingKey]?.revision === revisionSnapshot) {
+              delete pendingCloudPatchesRef.current[pendingKey];
+            }
+          });
+          cloudWriteQueueRef.current = write.catch(() => undefined);
+
+          try {
+            await write;
+          } catch (error) {
+            // Keep this patch queued; a later online event or write can retry it.
+            console.warn("Pending cloud sync retry failed:", error);
+          }
+        }
+      } finally {
+        retrying = false;
+      }
+    };
+
+    window.addEventListener("online", retryPendingCloudPatches);
+    if (navigator.onLine) void retryPendingCloudPatches();
+
+    return () => {
+      window.removeEventListener("online", retryPendingCloudPatches);
+    };
+  }, [user, db]);
+
   const updateProfileFirebase = async (updates: any) => {
     const currentProfile = profileRef.current;
     const oldRankData = getPlayerRankData(currentProfile.stars, currentProfile.xp);
