@@ -1941,6 +1941,17 @@ export default function App() {
       activeConversationId: null
     })
   );
+
+  // Keep synchronous snapshots so rapid saves in the same render cannot reuse stale state.
+  const profileRef = useRef(profile);
+  const brainRef = useRef(brain);
+  const krishnaStateRef = useRef(krishnaState);
+  const trackerDataRef = useRef(trackerData);
+  const cloudWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
+  profileRef.current = profile;
+  brainRef.current = brain;
+  krishnaStateRef.current = krishnaState;
+  trackerDataRef.current = trackerData;
   const [isConvDrawerOpen, setIsConvDrawerOpen] = useState(false);
   const [krishnaInput, setKrishnaInput] = useState("");
   const [isKrishnaTyping, setIsKrishnaTyping] = useState(false);
@@ -2617,8 +2628,12 @@ export default function App() {
   // ==========================================
   const persistCloudDocument = async (collectionName: string, documentId: string, data: any) => {
     if (!user || !db) return true;
-    try {
+    const write = cloudWriteQueueRef.current.then(async () => {
       await setDoc(doc(db, "artifacts", appId, "users", user.uid, collectionName, documentId), data, { merge: true });
+    });
+    cloudWriteQueueRef.current = write.catch(() => undefined);
+    try {
+      await write;
       return true;
     } catch (error) {
       console.error("Cloud sync failed:", error);
@@ -2633,8 +2648,10 @@ export default function App() {
   };
 
   const updateProfileFirebase = async (updates: any) => {
-    const oldRankData = getPlayerRankData(profile.stars, profile.xp);
-    const newProfile = { ...profile, ...updates };
+    const currentProfile = profileRef.current;
+    const oldRankData = getPlayerRankData(currentProfile.stars, currentProfile.xp);
+    const newProfile = { ...currentProfile, ...updates };
+    profileRef.current = newProfile;
     const newRankData = getPlayerRankData(newProfile.stars, newProfile.xp);
 
     // Dynamic Rank Transition Check
@@ -2670,7 +2687,8 @@ export default function App() {
   };
 
   const updateBrainFirebase = async (updates: any) => {
-    const newBrain = { ...brain, ...updates };
+    const newBrain = { ...brainRef.current, ...updates };
+    brainRef.current = newBrain;
     setBrain(newBrain);
     try {
       localStorage.setItem('apex_brain_v5', JSON.stringify(newBrain));
@@ -2681,7 +2699,8 @@ export default function App() {
   };
 
   const updateKrishnaFirebase = async (updates: Partial<KrishnaState>) => {
-    const newKrishna = { ...krishnaState, ...updates };
+    const newKrishna = { ...krishnaStateRef.current, ...updates };
+    krishnaStateRef.current = newKrishna;
     setKrishnaState(newKrishna);
     try {
       localStorage.setItem('apex_krishna_v5', JSON.stringify(newKrishna));
@@ -2692,9 +2711,10 @@ export default function App() {
   };
 
   const updateTrackerFirebase = async (dateStr: string, updatedRecord: any) => {
-    const existing = trackerData[dateStr] || {};
+    const existing = trackerDataRef.current[dateStr] || {};
     const merged = { ...existing, ...updatedRecord };
-    const newTrackerData = { ...trackerData, [dateStr]: merged };
+    const newTrackerData = { ...trackerDataRef.current, [dateStr]: merged };
+    trackerDataRef.current = newTrackerData;
     setTrackerData(newTrackerData);
     try {
       localStorage.setItem('apex_tracker_v5', JSON.stringify(newTrackerData));
@@ -2708,7 +2728,7 @@ export default function App() {
   };
 
   const saveDayData = async (dateStr: string, tasks: any, reason?: string, summary?: string, star?: boolean, snapshot?: any, extraFlags?: any) => {
-    const existing = trackerData[dateStr] || {};
+    const existing = trackerDataRef.current[dateStr] || {};
     const updatedDay = {
       ...existing,
       tasks,
@@ -2718,7 +2738,8 @@ export default function App() {
       taskSnapshot: snapshot || existing.taskSnapshot || (profile.customTasks || DEFAULT_TASKS),
       ...(extraFlags || {})
     };
-    const newTrackerData = { ...trackerData, [dateStr]: updatedDay };
+    const newTrackerData = { ...trackerDataRef.current, [dateStr]: updatedDay };
+    trackerDataRef.current = newTrackerData;
     setTrackerData(newTrackerData);
     try {
       localStorage.setItem('apex_tracker_v5', JSON.stringify(newTrackerData));
