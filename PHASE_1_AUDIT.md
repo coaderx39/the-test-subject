@@ -67,3 +67,26 @@ Presence in source is not a functional pass.
 3. Prepare one consolidated manual acceptance pass for the beta URL.
 4. Only implement confirmed, contained defects; do not refactor the monolithic App.tsx or change unrelated features.
 5. Keep production repository untouched until the user explicitly approves release.
+
+## Update — latest beta change and additional data-safety review
+
+Latest functional beta commit: `dc97ecc3fa45ed9fa0432c230d362c2861a00024` — automatic retry of pending cloud patches when the browser reports that connectivity has returned.
+
+- Static confirmation: an `online` event listener now retries queued patches and removes a queued patch only when its revision has not changed during the write.
+- Manual verification: NOT TESTED. This still needs an offline edit → reconnect → cloud confirmation → reload/second-device check. The queue is in memory, so closing/reloading while offline is not guaranteed to preserve pending patches.
+
+Additional Data Vault / reset findings from source review:
+
+- Data Vault currently exports the Habit Tracker ledger for a selected date range (HTML or copied text). It does not currently constitute a full-app backup of Second Brain, My Krishna, Focus Chamber history, profile/rewards, or settings. The UI wording “complete performance ledger” should not be mistaken for a restorable full backup.
+- HTML export inserts user-entered habit titles, reasons and diary text directly into HTML without escaping. This should be corrected before treating exported reports as safe to open/share.
+- Factory reset calls `localStorage.clear()`, which clears every origin-local key, not only Apex Mind OS keys. It also writes fresh cloud documents and deletes tracker documents; tracker deletion errors are logged but swallowed, so the reset flow may appear successful despite incomplete cloud cleanup. This destructive flow needs a contained safety review and test before release. Do not run factory reset on a real account during testing.
+
+## Revised acceptance status after commit dc97ecc
+
+| Area | Latest status |
+|---|---|
+| Cloud reconnect retry | Implemented in beta source; manual offline/reconnect test NOT TESTED |
+| Data Vault HTML export safety | Static review found unescaped user content; FIX REQUIRED |
+| Data Vault backup scope | Tracker report only; full-app backup/restore is NOT IMPLEMENTED |
+| Factory reset safety | Broad localStorage clear and incomplete-cloud-error reporting risk; REVIEW REQUIRED |
+| Production release | BLOCKED pending Phase 1 acceptance and remaining phases |
