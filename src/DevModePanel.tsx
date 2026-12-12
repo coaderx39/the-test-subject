@@ -14,6 +14,8 @@ type Props = {
   tasks: any[];
 };
 
+const DEV_BACKUP_KEY = "apex_dev_tracker_backup_v1";
+
 const realToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -37,6 +39,7 @@ export default function DevModePanel(props: Props) {
     (hostname === "localhost" || hostname === "127.0.0.1" || isBetaDeployment);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
   const originalData = useRef<Record<string, any> | null>(null);
   const monthLabel = useMemo(() => new Date(props.calYear, props.calMonth, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }), [props.calYear, props.calMonth]);
 
@@ -51,7 +54,23 @@ export default function DevModePanel(props: Props) {
   };
 
   const makeMonth = (mode: "mixed" | "perfect" | "empty") => {
-    if (originalData.current === null) originalData.current = { ...props.trackerData };
+    // Keep one durable snapshot of the real tracker before any test data is generated.
+    // Reuse it across reloads so repeated test runs never replace the original backup.
+    try {
+      const savedBackup = localStorage.getItem(DEV_BACKUP_KEY);
+      if (savedBackup) {
+        originalData.current = JSON.parse(savedBackup);
+      } else {
+        const backup = JSON.parse(JSON.stringify(props.trackerData || {}));
+        localStorage.setItem(DEV_BACKUP_KEY, JSON.stringify(backup));
+        originalData.current = backup;
+      }
+    } catch (error) {
+      console.error("Could not preserve tracker backup for Dev Mode:", error);
+      setStatus("Backup could not be saved. No test data was generated.");
+      return;
+    }
+    setStatus("");
     setBusy(true);
     window.setTimeout(() => {
       const lastDay = new Date(props.calYear, props.calMonth + 1, 0).getDate();
@@ -85,18 +104,40 @@ export default function DevModePanel(props: Props) {
       props.setTrackerData(next);
       try { localStorage.setItem("apex_tracker_v5", JSON.stringify(next)); } catch {}
       setBusy(false);
+      setStatus(mode === "empty" ? "Generated test entries cleared for this month." : "Test month generated. Your original tracker backup is saved on this device.");
     }, 0);
   };
 
   const restore = () => {
-    if (originalData.current !== null) {
-      props.setTrackerData(originalData.current);
-      try { localStorage.setItem("apex_tracker_v5", JSON.stringify(originalData.current)); } catch {}
-      originalData.current = null;
+    let backup = originalData.current;
+    if (backup === null) {
+      try {
+        const savedBackup = localStorage.getItem(DEV_BACKUP_KEY);
+        if (savedBackup) backup = JSON.parse(savedBackup);
+      } catch (error) {
+        console.error("Could not read Dev Mode tracker backup:", error);
+        setStatus("Backup could not be read. Your current data was left unchanged.");
+        return;
+      }
+    }
+
+    if (backup && typeof backup === "object" && !Array.isArray(backup)) {
+      try {
+        localStorage.setItem("apex_tracker_v5", JSON.stringify(backup));
+        props.setTrackerData(backup);
+        localStorage.removeItem(DEV_BACKUP_KEY);
+        originalData.current = null;
+        setStatus("Original tracker data restored.");
+      } catch (error) {
+        console.error("Could not restore Dev Mode tracker backup:", error);
+        setStatus("Restore failed. Your backup has been kept; please try again.");
+        return;
+      }
     } else {
       const cleaned = Object.fromEntries(Object.entries(props.trackerData).filter(([, value]: [string, any]) => !value?._devGenerated));
       props.setTrackerData(cleaned);
       try { localStorage.setItem("apex_tracker_v5", JSON.stringify(cleaned)); } catch {}
+      setStatus("No saved backup was found. Generated entries were removed; overwritten original entries cannot be recovered.");
     }
     setSimulatedDate(realToday());
   };
@@ -132,9 +173,10 @@ export default function DevModePanel(props: Props) {
                 <button disabled={busy || props.tasks.length === 0} onClick={() => makeMonth("perfect")} className={buttonClass}>Generate perfect month <span className="float-right text-emerald-300">All wins</span></button>
                 <button disabled={busy} onClick={() => makeMonth("empty")} className={buttonClass}>Clear generated entries in month <span className="float-right text-amber-300">Empty</span></button>
               </div>
-              <p className="mt-2 text-[10px] leading-relaxed text-slate-400">Generated records are marked as test data and are written to this device only. Existing entries are backed up before generation.</p>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-400">Generated records stay on this device. Your original tracker is backed up before generation, and the backup survives app reloads.</p>
             </div>
           </section>
+          {status && <p role="status" className="mt-3 rounded-lg bg-white/[0.06] px-3 py-2 text-[10px] leading-relaxed text-cyan-100">{status}</p>}
           <button onClick={restore} disabled={busy} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-300/20 bg-rose-400/10 px-3 py-2.5 text-xs font-bold text-rose-200 hover:bg-rose-400/20 disabled:opacity-50"><RotateCcw size={14} /> Restore data before test / remove generated data</button>
           {busy && <div className="mt-2 text-center text-[10px] text-cyan-200">Preparing test data…</div>}
         </div>
