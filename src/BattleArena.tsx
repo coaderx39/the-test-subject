@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Swords, Trophy, ShieldCheck, Flame, Target, Sparkles, CheckCircle2, Lock, CalendarDays, Zap } from "lucide-react";
+import { Swords, Trophy, ShieldCheck, Flame, Target, Sparkles, CheckCircle2, Lock, CalendarDays, Zap, ArrowLeft } from "lucide-react";
 
 type BattleArenaProps = {
   profile: any;
@@ -7,6 +7,7 @@ type BattleArenaProps = {
   todayStr: string;
   theme: any;
   onUpdateProfile: (updates: any) => Promise<void>;
+  onBack: () => void;
 };
 
 const shiftDate = (dateStr: string, offset: number) => {
@@ -21,7 +22,7 @@ const completedHabits = (record: any) =>
 const totalHabits = (record: any, fallback: number) =>
   Math.max(0, (Array.isArray(record?.taskSnapshot) ? record.taskSnapshot.length : fallback) || 0);
 
-export default function BattleArena({ profile, trackerData, todayStr, theme: t, onUpdateProfile }: BattleArenaProps) {
+export default function BattleArena({ profile, trackerData, todayStr, theme: t, onUpdateProfile, onBack }: BattleArenaProps) {
   const [claiming, setClaiming] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
 
@@ -111,6 +112,7 @@ export default function BattleArena({ profile, trackerData, todayStr, theme: t, 
 
   return (
     <section className="apex-screen apex-screen--battle space-y-5 sm:space-y-6 max-w-5xl mx-auto pb-24">
+      <button type="button" onClick={onBack} className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[9px] font-black uppercase tracking-wider transition-all ${t.cardInner} ${t.textMuted} ${t.borderAccent}`}><ArrowLeft size={14} /> Back to Hub</button>
       <div className="relative overflow-hidden rounded-[28px] border border-indigo-400/25 bg-gradient-to-br from-[#111a36] via-[#10172b] to-[#19102f] p-5 sm:p-7 shadow-2xl">
         <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-indigo-500/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-fuchsia-500/10 blur-3xl" />
