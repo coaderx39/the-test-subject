@@ -209,3 +209,8 @@ Verification status:
 - No local TypeScript/build, browser, Android, offline-restart, or two-account runtime test has been run.
 - Firestore cloud write acceptance remains BLOCKED pending secure rules validation. With the supplied expired rules deployed, writes should fail and remain queued locally.
 - Potential remaining limitations: LocalStorage quota/unavailability can prevent outbox persistence; this is logged and does not imply guaranteed durability. Conflict semantics and multi-tab coordination remain to be tested.
+
+
+## Backup validation checkpoint — 14 December 2026
+
+The beta Data Vault now includes a non-destructive JSON backup inspection flow. It validates schema version 1 and required sections, rejects oversized files at the UI boundary (50 MB), and previews record counts. Validation logic is isolated in `src/backup.ts` with Jest tests in `src/backup.test.ts`. This does not restore or modify data. Restore remains blocked pending a safe cloud-conflict and rollback design. Runtime/build/Jest/device verification is still pending.
