@@ -28,6 +28,7 @@ import {
   Users, CalendarDays, CheckCheck, Crosshair, Heart, Smile, Share2, MessageSquare
 } from "lucide-react";
 import BattleArena from "./BattleArena";
+import { validateHabitOsBackup } from "./backup";
 
 declare const __initial_auth_token: any;
 
@@ -1777,6 +1778,7 @@ export default function App() {
   const [exportStartDate, setExportStartDate] = useState(todayStr);
   const [exportEndDate, setExportEndDate] = useState(todayStr);
   const [copySuccess, setCopySuccess] = useState(false);
+  const [backupCheck, setBackupCheck] = useState<any>(null);
 
   const [chatMessages, setChatMessages] = useState<any[]>([{ role: "ai", text: "I am your Habit Tracker Coach. What's on your mind today?" }]);
   const [chatInput, setChatInput] = useState("");
@@ -5658,6 +5660,37 @@ Rules:
     );
   };
 
+  const inspectBackupFile = async (file: File | undefined) => {
+    if (!file) return;
+    setBackupCheck({ status: "checking" });
+    if (file.size > 50 * 1024 * 1024) {
+      setBackupCheck({ status: "error", message: "This backup is larger than the 50 MB safety limit." });
+      return;
+    }
+    try {
+      const parsed = JSON.parse(await file.text());
+      const result = validateHabitOsBackup(parsed);
+      if (!result.valid) {
+        setBackupCheck({ status: "error", message: result.error });
+        return;
+      }
+      const data = result.data;
+      setBackupCheck({
+        status: "valid",
+        fileName: file.name,
+        exportedAt: result.exportedAt,
+        habitDays: Object.keys(data.habitTrackerByDate).length,
+        studyTopics: Array.isArray(data.secondBrain.studyTopics) ? data.secondBrain.studyTopics.length : 0,
+        notes: Array.isArray(data.secondBrain.vaultNotes) ? data.secondBrain.vaultNotes.length : 0,
+        conversations: Array.isArray(data.myKrishna.conversations) ? data.myKrishna.conversations.length : 0,
+        focusSessions: data.focusSessionHistory.length,
+      });
+    } catch (error) {
+      console.error("Backup inspection failed:", error);
+      setBackupCheck({ status: "error", message: "The file could not be read as valid JSON." });
+    }
+  };
+
   const downloadFullBackup = () => {
     try {
       // Keep provider credentials out of portable backup files.
@@ -5709,6 +5742,30 @@ Rules:
       <div className={`p-5 sm:p-7 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
         <p className={`text-[10px] sm:text-sm mb-5 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Create a portable backup of your profile, habits, Second Brain, My Krishna conversations and focus history. Your AI provider key is excluded for privacy.</p>
         <button onClick={downloadFullBackup} className={`w-full py-4 mb-5 text-xs sm:text-sm rounded-2xl flex justify-center items-center gap-2 tap-effect font-black uppercase tracking-wider ${t.btnPrimary} ${t.fontHeading}`}><Download size={18} /> Download Full Backup (JSON)</button>
+        <div className={`rounded-2xl border p-4 mb-5 ${t.cardInner} ${t.borderAccent}`}>
+          <div className={`text-xs sm:text-sm font-black mb-1 ${t.textMain}`}>Check an existing backup</div>
+          <p className={`text-[10px] sm:text-xs leading-relaxed mb-3 ${t.textMuted}`}>Select a Habit OS JSON backup to verify its format and preview the data it contains. This check does not change your app data.</p>
+          <label className={`w-full py-3 rounded-xl flex justify-center items-center gap-2 tap-effect text-xs font-bold cursor-pointer ${t.btnWarning}`}>
+            <FolderOpen size={16} /> Choose Backup File
+            <input type="file" accept=".json,application/json" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; void inspectBackupFile(file); event.currentTarget.value = ""; }} />
+          </label>
+          {backupCheck?.status === "checking" && <p className={`mt-3 text-xs ${t.textMuted}`}>Checking backup structure…</p>}
+          {backupCheck?.status === "error" && <p role="alert" className="mt-3 text-xs text-red-400">{backupCheck.message}</p>}
+          {backupCheck?.status === "valid" && (
+            <div className={`mt-3 rounded-xl p-3 border ${t.borderAccent}`}>
+              <div className="flex items-center gap-2 text-green-500 text-xs font-black mb-1"><CheckCircle2 size={15} /> Backup structure looks valid</div>
+              <p className={`text-[10px] mb-2 ${t.textMuted}`}>{backupCheck.fileName} · Exported {new Date(backupCheck.exportedAt).toLocaleString()}</p>
+              <div className={`grid grid-cols-2 gap-2 text-[10px] ${t.textMain}`}>
+                <span>Habit days: <b>{backupCheck.habitDays}</b></span>
+                <span>Study topics: <b>{backupCheck.studyTopics}</b></span>
+                <span>Notes: <b>{backupCheck.notes}</b></span>
+                <span>My Krishna chats: <b>{backupCheck.conversations}</b></span>
+                <span>Focus sessions: <b>{backupCheck.focusSessions}</b></span>
+              </div>
+            </div>
+          )}
+          <p className={`mt-3 text-[10px] leading-relaxed ${t.textMuted}`}>Restore is not enabled yet. We are keeping it separate until data replacement, account ownership and cloud-sync conflict handling can be verified safely.</p>
+        </div>
         <div className={`border-t ${t.borderAccent} pt-5 mt-2`}>
           <p className={`text-[10px] sm:text-xs mb-4 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>You can still export a readable Habit Tracker report for a selected date range:</p>
         <div className="space-y-3.5 sm:space-y-4 mb-5 sm:mb-6">
