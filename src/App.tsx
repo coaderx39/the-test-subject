@@ -5652,7 +5652,8 @@ Rules:
   const downloadFullBackup = () => {
     try {
       // Keep provider credentials out of portable backup files.
-      const { geminiKey: _excludedGeminiKey, ...portableProfile } = profile || {};
+      const portableProfile = { ...(profile || {}) };
+      delete portableProfile.geminiKey;
       const backup = {
         format: "habit-os-backup",
         schemaVersion: 1,
