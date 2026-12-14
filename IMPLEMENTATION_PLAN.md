@@ -202,3 +202,12 @@ This is an incremental, non-destructive foundation change. No existing stored da
 Verification gate: source was fetched back and inspected; Vercel builds for both commits were still QUEUED at last check. Local build/type-check and device tests are NOT YET RUN. Firestore cloud acceptance remains blocked by the expired rules supplied by the user; do not treat the local outbox as proof of cloud sync.
 
 Next implementation slices: complete versioned full-data backup/restore design and tests; improve sync observability/retry semantics; then app shell/navigation and pillar integration. Keep all work on beta only.
+
+
+### Additional foundation slice — portable full backup export
+
+- Commit `4d241ccceb038168ab18f2936394df8b7889306b` adds a versioned JSON backup export in Data Vault containing profile settings/progression, habit tracker history, Second Brain data, My Krishna conversations, focus-session history and local notification-dispatch state.
+- Commit `6aa4147d472cd72d40370e19e7c35ab003cdd883` ensures the Gemini provider key is explicitly removed from the portable profile object; backup metadata tells the user to re-enter the key after a future restore.
+- The existing date-filtered HTML/text reports remain available.
+- Restore/import is NOT implemented yet. Do not imply that exported backups can already be restored.
+- Backup download has not yet been runtime-tested or round-trip validated. It must be tested before being treated as a release-grade backup system.
