@@ -1,0 +1,157 @@
+# Habit OS 2.0 — Coordinated Implementation Plan
+
+**Status:** Planning baseline; implementation has not started  
+**Target:** One coordinated implementation effort on beta `main`  
+**Repository:** `coaderx39/the-test-subject`  
+**Production:** `coaderx39/for-my-use` must remain untouched until approval.
+
+## Working agreement
+
+The user requests that implementation be executed as one coordinated, end-to-end effort because chat context is limited. Complete discovery and planning first, then implement the approved scope in a coherent delivery rather than stopping after every small feature.
+
+“One go” does not mean one giant unreviewable commit or skipping tests. Use coherent internal commits/checkpoints, but maintain one continuous implementation plan and finish the integrated scope before requesting final beta acceptance.
+
+Keep this document, the blueprint, testing checklist and handover current. If context is lost, read these files and continue from the recorded state without asking the user to repeat known decisions.
+
+## Stage 0 — Pre-implementation gates
+
+- [ ] Confirm exact beta baseline commit and Vercel project/deployment mapping.
+- [ ] Inventory all persisted entities, LocalStorage keys, Firestore collections/documents and user-owned data.
+- [ ] Map every screen, route, modal, workspace and feature-toggle dependency.
+- [ ] Inspect Firebase security rules and authentication/account-switch behaviour.
+- [ ] Establish build, bundle-size, runtime and representative-device baselines.
+- [ ] Record current browser/device acceptance status honestly.
+- [ ] Design and validate a complete export/restore format before any data migration.
+- [ ] Create a migration/rollback strategy for every changed persisted structure.
+- [ ] Confirm the final screen/navigation blueprint and feature disposition.
+
+**Gate:** No implementation of destructive migrations or broad restructuring until the data inventory and rollback plan are documented.
+
+## Stage 1 — Foundation and data integrity
+
+### 1.1 Persistence and offline
+- [ ] Design durable local storage and versioned data schema.
+- [ ] Persist pending sync operations across reload and browser restart.
+- [ ] Add idempotent operation IDs, retry/backoff and observable sync state.
+- [ ] Define conflict rules for profile, tracker, schedule, study, focus, rewards and conversations.
+- [ ] Prevent stale remote snapshots from replacing newer local records.
+- [ ] Verify account switching cannot expose another user's cached data.
+- [ ] Add app-shell caching and service-worker update lifecycle.
+- [ ] Verify core flows after first load while offline.
+
+### 1.2 Backup, restore and reset
+- [ ] Inventory every supported data entity and legacy key.
+- [ ] Define versioned, validated backup schema and metadata.
+- [ ] Export all supported user-owned data, not only the Habit Tracker ledger.
+- [ ] Restore into a clean disposable account/device and verify counts/relationships.
+- [ ] Handle malformed, older-version, partial and oversized backups safely.
+- [ ] Scope reset to app-owned data and report partial cloud failures accurately.
+- [ ] Never run destructive reset against a real user account during testing.
+
+### 1.3 Security and reliability
+- [ ] Review Firestore rules and user UID boundaries.
+- [ ] Review API key/provider configuration and remove secrets from URLs/logs.
+- [ ] Validate data at storage and import boundaries.
+- [ ] Move side effects out of React state updater functions.
+- [ ] Ensure timers, reward claims and notifications are idempotent.
+- [ ] Add targeted unit/integration tests for critical domain logic.
+
+## Stage 2 — Product architecture and experience
+
+### 2.1 App structure
+- [ ] Introduce typed domain models and validation.
+- [ ] Separate data repositories/sync services from presentation components.
+- [ ] Extract shared app shell, navigation and reusable UI primitives.
+- [ ] Split major screens into maintainable feature boundaries.
+- [ ] Preserve existing routes and persisted data through transition.
+- [ ] Avoid a framework/build-system migration unless justified by measured evidence.
+
+### 2.2 Navigation and Today
+- [ ] Implement the agreed top-level navigation: Today, Plan, Focus, Learn, Insights, Companion.
+- [ ] Design mobile bottom navigation and desktop navigation.
+- [ ] Ensure every nested view has a clear back path and active state.
+- [ ] Build a calm Today dashboard with priorities, habits, upcoming schedule, due learning and focus action.
+- [ ] Provide useful empty states and avoid duplicate cards/metrics.
+
+### 2.3 Pillar integration
+- [ ] Plan: integrate goals, routines, My Schedule and Active Plan.
+- [ ] Execute: unify habits, tasks and daily actions.
+- [ ] Focus: preserve Focus Chamber modes, timer controls, history and integrations.
+- [ ] Learn: integrate Second Brain topics, chapters, revision, notes and knowledge retrieval.
+- [ ] Reflect: consolidate analytics, calendar, history and weekly review.
+- [ ] Recover: retain optional, calm urge-management and sustainable routine support.
+- [ ] Grow: keep meaningful optional progress/reward features without making core actions depend on points.
+- [ ] Reconcile feature toggles with new navigation and dependency requirements.
+
+### 2.4 Design system
+- [ ] Establish theme-aware design tokens and reusable primitives.
+- [ ] Align every existing theme with readable surface/foreground colour families.
+- [ ] Improve responsive hierarchy, touch targets, focus states and empty/loading/error states.
+- [ ] Respect reduced motion and remove nonessential decorative effects.
+- [ ] Verify mobile portrait/landscape and desktop layouts.
+
+## Stage 3 — Shared AI Companion
+
+- [ ] Create one AI provider boundary instead of separate duplicated request logic.
+- [ ] Audit current Gemini key handling before changing provider configuration.
+- [ ] Decide secure server-side proxy versus explicit user-managed provider keys.
+- [ ] Add user-controlled context selection and clear privacy explanation.
+- [ ] Connect planning, habits, focus, learning and reflection through scoped retrieval.
+- [ ] Use deterministic app calculations for counts, dates, streaks and totals.
+- [ ] Clearly distinguish retrieved facts, calculations and generated suggestions.
+- [ ] Preserve My Krishna as an optional Gita-inspired reflection mode with clear source attribution.
+- [ ] Add offline, invalid-key, quota, timeout and provider-error states.
+- [ ] Test prompt injection in user notes and treat retrieved notes as untrusted content.
+
+## Stage 4 — Integrated acceptance and stabilization
+
+- [ ] Run clean install and production build.
+- [ ] Run type checks and automated tests.
+- [ ] Execute the complete TESTING_CHECKLIST.md.
+- [ ] Test representative Android/mobile and desktop browsers.
+- [ ] Test offline edit → close/reopen → reconnect → cloud confirmation → second device.
+- [ ] Test backup → clean restore → compare all supported entities.
+- [ ] Test timers and rewards for duplicate side effects.
+- [ ] Test account switching, signed-out state, denied permissions and partial failures.
+- [ ] Test themes, reduced motion, accessibility and every navigation/back path.
+- [ ] Profile performance on a representative mobile device.
+- [ ] Fix all critical/high data integrity, security and navigation defects.
+- [ ] Update handover with exact commit IDs, deployment IDs and PASS/FAIL/NOT TESTED results.
+
+## Stage 5 — Beta acceptance and live transfer
+
+- [ ] Deploy the complete beta commit to the correct Vercel beta project.
+- [ ] Verify the deployment is READY and serves the exact intended commit.
+- [ ] User tests beta and explicitly approves.
+- [ ] Create a production rollback point and compare beta against live.
+- [ ] Transfer only accepted changes to `coaderx39/for-my-use`.
+- [ ] Preserve production secrets/configuration and environment-specific settings.
+- [ ] Verify production deployment and smoke-test critical workflows.
+- [ ] Record final production commit and deployment identifiers.
+
+## Risk register
+
+| Risk | Mitigation |
+|---|---|
+| Offline edits lost before reconnect | Durable outbox; reload/restart test |
+| Cloud snapshot overwrites local edits | Versioned conflict rules; stale-snapshot tests |
+| Backup incomplete or unrestorable | Entity inventory; clean-account restore test |
+| Timer/reward double execution | Move side effects outside state updaters; idempotency |
+| API key exposure | Provider security review; no keys in URLs/logs |
+| Refactor breaks old data | Compatibility adapter, migration test and rollback |
+| Context window loss | Maintain these docs and handover after each checkpoint |
+| Beta/live divergence | Explicit repo boundary and commit/deployment comparison |
+
+## Current status
+
+- [x] Product direction and principles documented.
+- [x] Existing module disposition proposed.
+- [x] Six-pillar product model documented.
+- [x] One-go implementation agreement documented.
+- [ ] Detailed persisted-data and Firestore schema inventory.
+- [ ] Firebase rules and provider-secret review.
+- [ ] Screen-by-screen navigation/wireframe specification.
+- [ ] Migration/rollback design approved.
+- [ ] Implementation start gate passed.
+
+**Do not begin broad implementation until the unchecked Stage 0 items are completed and the user has had a chance to review the blueprint.**
