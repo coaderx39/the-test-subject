@@ -2058,6 +2058,12 @@ export default function App() {
           const localArena = prev.battleArena || {};
           const remoteArena = data.battleArena || {};
           const pendingArena = pendingProfilePatch.battleArena || {};
+          const hasLocalOnlyClaims = Object.keys(localArena.claimed || {}).some((claimKey) => !(remoteArena.claimed || {})[claimKey]);
+          // A local-only claim means the cloud snapshot predates the reward write; keep its paired balance too.
+          if (hasLocalOnlyClaims) {
+            merged.stars = Number(prev.stars) || 0;
+            merged.xp = Number(prev.xp) || 0;
+          }
           merged.battleArena = {
             ...localArena,
             ...remoteArena,
