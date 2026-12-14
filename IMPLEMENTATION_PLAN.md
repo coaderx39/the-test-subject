@@ -219,3 +219,6 @@ Next implementation slices: complete versioned full-data backup/restore design a
 - This prevents new writes of the provider key through the normal profile update path. It does NOT delete any old copy already stored in Firestore; cleanup must be separately planned and executed only after secure rules are validated and approved.
 - Backup export also excludes the provider key.
 - Test required: local key survives profile cloud snapshot merge, profile updates do not write key, missing key state behaves safely, and AI still works on-device. NOT YET TESTED.
+
+
+- Follow-up commit `b9f10f50bb802e4766a84b1594cf35b3c5c4963c` also excludes `geminiKey` when creating a previously missing cloud profile document, closing the initial-profile creation path that otherwise could have uploaded it.
