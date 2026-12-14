@@ -250,3 +250,11 @@ Current state:
 - Firestore cloud writes remain gated by the expired rules provided by the user. No Firebase rules or Auth settings have been changed.
 
 Continue the coordinated implementation without asking the user to repeat decisions. Keep this handover updated with exact commits, build status, tests and unresolved risks.
+
+
+### Additional implementation checkpoint — full backup export
+
+- `4d241ccceb038168ab18f2936394df8b7889306b`: added a versioned JSON backup download to Data Vault for profile, tracker history, Second Brain, My Krishna conversations, focus-session history and notification-dispatch state.
+- `6aa4147d472cd72d40370e19e7c35ab003cdd883`: explicitly strips the Gemini provider key from the backup and includes a privacy note.
+- Existing date-range HTML/text exports are preserved.
+- Restore/import is not yet implemented; backup download has not yet been runtime-tested or validated by a restore round trip.
