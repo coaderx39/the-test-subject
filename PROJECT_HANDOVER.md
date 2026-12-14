@@ -265,3 +265,6 @@ Continue the coordinated implementation without asking the user to repeat decisi
 - `2bb43ff742bb839e2785ca546d0f8d864b38b4ed` now filters `geminiKey` out of profile Firestore updates and ignores a cloud-hydrated key when applying the profile snapshot. The key remains device-local for existing browser-side AI requests.
 - This stops new normal-path cloud writes but does not remove an already stored key from Firestore. No data cleanup or Firestore rules change was performed.
 - Must test profile hydration, local key persistence and AI behaviour. NOT YET TESTED.
+
+
+- Follow-up `b9f10f50bb802e4766a84b1594cf35b3c5c4963c` closes the initial profile creation path as well: first-time Firestore profile creation now omits `geminiKey`.
