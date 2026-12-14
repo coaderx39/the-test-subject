@@ -258,3 +258,10 @@ Continue the coordinated implementation without asking the user to repeat decisi
 - `6aa4147d472cd72d40370e19e7c35ab003cdd883`: explicitly strips the Gemini provider key from the backup and includes a privacy note.
 - Existing date-range HTML/text exports are preserved.
 - Restore/import is not yet implemented; backup download has not yet been runtime-tested or validated by a restore round trip.
+
+
+### Security checkpoint — AI provider credential handling
+
+- `2bb43ff742bb839e2785ca546d0f8d864b38b4ed` now filters `geminiKey` out of profile Firestore updates and ignores a cloud-hydrated key when applying the profile snapshot. The key remains device-local for existing browser-side AI requests.
+- This stops new normal-path cloud writes but does not remove an already stored key from Firestore. No data cleanup or Firestore rules change was performed.
+- Must test profile hydration, local key persistence and AI behaviour. NOT YET TESTED.
