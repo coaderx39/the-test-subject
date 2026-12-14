@@ -1698,6 +1698,8 @@ export default function App() {
     return {
       name: local.name || oldV4.userName || "Prateek Maurya",
       stars: typeof local.stars === "number" ? local.stars : 0,
+      // Restore Battle Arena claim history from local storage before cloud hydration.
+      battleArena: local.battleArena && typeof local.battleArena === "object" ? local.battleArena : {},
       streakShields: typeof local.streakShields === "number" ? local.streakShields : (typeof oldV4.streakShields === "number" ? oldV4.streakShields : 0),
       xp: typeof local.xp === "number" ? local.xp : 0,
       totalFocusMinutes: typeof local.totalFocusMinutes === "number" ? local.totalFocusMinutes : 0,
@@ -2050,7 +2052,24 @@ export default function App() {
         data.customShopItems = ensureShopItems(data.customShopItems);
         data.enabledFeatures = { ...DEFAULT_ENABLED_FEATURES, ...(data.enabledFeatures || {}) };
         setProfile((prev: any) => {
-          const merged = { ...prev, ...data, ...getPendingCloudPatch("rpg_profile", "data") };
+          const pendingProfilePatch = getPendingCloudPatch("rpg_profile", "data");
+          const merged = { ...prev, ...data, ...pendingProfilePatch };
+          // Never discard a locally saved reward claim if the latest cloud snapshot is stale.
+          const localArena = prev.battleArena || {};
+          const remoteArena = data.battleArena || {};
+          const pendingArena = pendingProfilePatch.battleArena || {};
+          merged.battleArena = {
+            ...localArena,
+            ...remoteArena,
+            ...pendingArena,
+            claimed: {
+              ...(localArena.claimed || {}),
+              ...(remoteArena.claimed || {}),
+              ...(pendingArena.claimed || {}),
+            },
+            totalWins: Math.max(Number(localArena.totalWins) || 0, Number(remoteArena.totalWins) || 0, Number(pendingArena.totalWins) || 0),
+            totalXpEarned: Math.max(Number(localArena.totalXpEarned) || 0, Number(remoteArena.totalXpEarned) || 0, Number(pendingArena.totalXpEarned) || 0),
+          };
           try {
             localStorage.setItem('apex_profile_v5', JSON.stringify(merged));
           } catch (e) {
