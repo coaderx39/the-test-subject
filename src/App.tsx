@@ -5670,7 +5670,7 @@ Rules:
     try {
       const parsed = JSON.parse(await file.text());
       const result = validateHabitOsBackup(parsed);
-      if (!result.valid) {
+      if (result.valid === false) {
         setBackupCheck({ status: "error", message: result.error });
         return;
       }
