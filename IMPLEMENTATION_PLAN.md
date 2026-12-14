@@ -239,3 +239,23 @@ Next implementation slices: complete versioned full-data backup/restore design a
 - The GitHub Actions workflow was updated to Node 22 (Firebase dependencies require Node 20+), deterministic `npm ci`, and a Jest test step before the production build (commit `bbdfc975232da6afce1f1f661fc6d3ffe5bddf76`).
 - Workflow run `49306990147` for the CI update was observed pending at the last check. Do not mark tests/build as passing until the run completes successfully.
 - Earlier failure was in the prior commit's build step; no production/live repository was touched. Vercel beta deployment status remains independently checked and must be READY before presenting a preview as usable.
+
+
+## Coordinated delivery status — 14 December 2026 (supersedes older pending CI notes)
+
+The user has explicitly reaffirmed that Habit OS 2.0 must be completed as one coordinated implementation delivery, not exposed as a sequence of tiny user-facing tasks. Continue the full approved beta scope in one continuous effort, using internal commits/checkpoints only as needed for safety. Do not stop after isolated slices or ask the user to re-approve obvious implementation steps.
+
+Latest verified CI/deployment:
+- Fix commit: `79a8d403efd951218ced16d23e555b8906ca808b` excludes Jest test files from the production TypeScript compilation.
+- GitHub Actions run `49307474322`: Jest test step SUCCESS; production build step SUCCESS; Pages artifact upload SUCCESS. GitHub Pages deploy job was still in progress at the last check.
+- Vercel beta deployment `dpl_HyFB8Da9mP32vNryL9LpvFYeCDsK` is READY and serves exact commit `79a8d403efd951218ced16d23e555b8906ca808b`.
+- Preview URL: https://prateektest39-lsc4x1pio-coaderx39-1950.vercel.app
+- This verifies automated tests/build and Vercel deployment only. It does not verify Android PWA interaction, offline restart, cloud sync, backup restore or accessibility/performance on physical devices.
+
+Implementation remains incomplete. Existing work includes durable local outbox groundwork, full JSON backup export, backup validator/inspector and provider-key write filtering. Restore is not implemented. Full architecture/navigation/pillar integration and comprehensive acceptance remain outstanding.
+
+Hard safety gates:
+- User-provided Firestore rules for Firebase project `realitytracker-3939393939` had an expired date condition and previously allowed global access. Do not deploy replacement rules, change Auth settings, or run destructive cloud cleanup without explicit user approval and emulator-tested UID isolation.
+- Until rules are validated and approved, do not claim cloud sync works and do not implement a restore path that can race Firestore snapshots or outbox replay. Continue safe local/non-destructive implementation.
+- Never touch production repository `coaderx39/for-my-use` until user has tested the completed beta and explicitly approves transfer.
+- Physical Android and desktop acceptance must be marked NOT TESTED until actually performed.
