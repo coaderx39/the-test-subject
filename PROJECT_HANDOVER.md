@@ -204,3 +204,22 @@ Current gate:
 - Implementation has NOT started.
 - Stage 0 remains open: verify exact beta baseline/deployment mapping; inventory persisted entities, LocalStorage keys and Firestore collections; inspect Firebase security rules and AI key handling; map every screen and dependency; establish performance/build baselines; define backup, migration and rollback; finalize screen-level navigation.
 - Do not begin broad code changes or destructive migration until Stage 0 is complete and the user has reviewed the blueprint.
+
+
+## Habit OS 2.0 — Stage 0 technical discovery checkpoint (14 December 2026)
+
+- Technical findings are recorded in `STAGE_0_TECHNICAL_DISCOVERY.md`.
+- Baseline inspected: beta `main` at `a5b7a9e0ea659b794d8df18f394eecbd05bef7f2`.
+- Vercel beta project `prateektest39` is confirmed connected to `coaderx39/the-test-subject`; latest baseline deployment is READY.
+- Main app source is centralized in `src/App.tsx` (523,778 bytes); `src/BattleArena.tsx` is the only major extracted feature screen.
+- Source-visible LocalStorage keys: `apex_profile_v5`, `apex_brain_v5`, `apex_krishna_v5`, `apex_tracker_v5`, `apex_focus_sessions_v1`, `apex_notifications_dispatched_v1`, and legacy `apexMindData_Final_V4`.
+- Firestore paths: `artifacts/habit-tracker-pro-v1/users/{uid}/tracker_data/{date}`, `rpg_profile/data`, `second_brain/data`, and `my_krishna/data`.
+- Important source-derived risk: pending cloud patches are held only in an in-memory ref. A failed write followed by app reload may lose its retry record even though local state remains saved.
+- PWA manifest exists, but no service worker or service-worker registration was found. Remote Google Fonts and Tailwind CDN dependencies remain.
+- Data Vault exports only a Habit Tracker HTML report; no complete versioned backup/restore flow was found.
+- AI provider key is stored in local profile state and included in profile Firestore synchronization.
+- No Firebase rules/config files or automated test files were found in the repository tree. Deployed Firestore rules and Auth provider configuration are NOT YET VERIFIED.
+- The latest Vercel deployment being READY is recorded as deployment/build status only. No fresh local build, runtime, Android, desktop, offline-restart or restore test has been performed in this audit.
+- No app source code, Firebase data or live repository was changed.
+
+Next gates: obtain deployed Firestore rules/Auth configuration; finish route/feature dependency map; establish fresh build/device baselines; reproduce offline restart behaviour using disposable data; design and validate full backup/restore; document migration/rollback; then present the completed Stage 0 for user review. Implementation has NOT started.
