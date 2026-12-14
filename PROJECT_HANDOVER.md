@@ -223,3 +223,12 @@ Current gate:
 - No app source code, Firebase data or live repository was changed.
 
 Next gates: obtain deployed Firestore rules/Auth configuration; finish route/feature dependency map; establish fresh build/device baselines; reproduce offline restart behaviour using disposable data; design and validate full backup/restore; document migration/rollback; then present the completed Stage 0 for user review. Implementation has NOT started.
+
+
+## Firebase rules cross-check — 14 December 2026
+
+- Verified beta `src/App.tsx` Firebase project ID matches the user's rules project: `realitytracker-3939393939`.
+- App Firestore paths are scoped under `artifacts/habit-tracker-pro-v1/users/{uid}/...`; auth uses an injected token or anonymous sign-in.
+- User-supplied rules globally allowed reads/writes only until 2026-08-03. On 2026-12-14 this condition is expired; if deployed as shown, cloud client access is denied. The earlier period was globally unrestricted.
+- No rules or Auth settings were changed. Do not extend the date or deploy candidate rules without Emulator/Rules Playground validation and explicit user approval.
+- User has now asked to prioritize implementation. Proceed with safe, non-destructive app work, but treat cloud sync and persistence migration as gated until rules are safely validated.
