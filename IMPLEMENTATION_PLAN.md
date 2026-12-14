@@ -211,3 +211,11 @@ Next implementation slices: complete versioned full-data backup/restore design a
 - The existing date-filtered HTML/text reports remain available.
 - Restore/import is NOT implemented yet. Do not imply that exported backups can already be restored.
 - Backup download has not yet been runtime-tested or round-trip validated. It must be tested before being treated as a release-grade backup system.
+
+
+### Security slice — keep AI provider key device-local
+
+- Commit `2bb43ff742bb839e2785ca546d0f8d864b38b4ed` removes `geminiKey` from future profile patches sent to Firestore and ignores any cloud-hydrated `geminiKey` field. The key remains in the user's local profile so browser-side AI calls can continue.
+- This prevents new writes of the provider key through the normal profile update path. It does NOT delete any old copy already stored in Firestore; cleanup must be separately planned and executed only after secure rules are validated and approved.
+- Backup export also excludes the provider key.
+- Test required: local key survives profile cloud snapshot merge, profile updates do not write key, missing key state behaves safely, and AI still works on-device. NOT YET TESTED.
