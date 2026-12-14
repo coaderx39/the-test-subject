@@ -192,3 +192,20 @@ Security assessment:
 Implementation handling:
 - Proceed with app-side work that does not require changing Firebase rules or destructively migrating stored data.
 - Keep cloud-sync acceptance explicitly BLOCKED until rules are securely validated and deployed with user approval. Do not describe cloud sync as working until verified.
+
+
+## Implementation checkpoint — durable cloud outbox (14 December 2026)
+
+The user authorized moving into implementation and asked to prioritize pace. A first non-destructive foundation change is now committed on beta:
+
+- Commit `c1673078c4c09b4ab91ec3ccb0bd47c37e61d321`: pending Firestore patch queue is serialized to UID-specific LocalStorage before network writes; successful acknowledgement removes the stored queue; startup restores pending patches and online retry replays them.
+- Commit `c8d15f46e7ebb29d11a86a0d4a7ac74d07622b34`: isolates the in-memory outbox by authenticated UID and prevents an in-flight write from one account persisting another account's queue.
+- Outbox storage key pattern: `habit_os_cloud_outbox_v1_{uid}`.
+- Existing app data keys and Firestore document schema were not migrated or deleted.
+
+Verification status:
+- Source edits are committed and fetched back for inspection.
+- Vercel deployments for these commits were QUEUED at the last check; build result is not yet confirmed.
+- No local TypeScript/build, browser, Android, offline-restart, or two-account runtime test has been run.
+- Firestore cloud write acceptance remains BLOCKED pending secure rules validation. With the supplied expired rules deployed, writes should fail and remain queued locally.
+- Potential remaining limitations: LocalStorage quota/unavailability can prevent outbox persistence; this is logged and does not imply guaranteed durability. Conflict semantics and multi-tab coordination remain to be tested.
