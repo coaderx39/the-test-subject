@@ -2088,7 +2088,9 @@ export default function App() {
         });
       } else {
         setProfile((currentProfile: any) => {
-          setDoc(profileRef, currentProfile);
+          const cloudSafeProfile = { ...currentProfile };
+          delete cloudSafeProfile.geminiKey;
+          setDoc(profileRef, cloudSafeProfile);
           return currentProfile;
         });
       }
