@@ -285,3 +285,19 @@ Continue the coordinated implementation without asking the user to repeat decisi
 - The GitHub Actions workflow was updated to Node 22 (Firebase dependencies require Node 20+), deterministic `npm ci`, and a Jest test step before the production build (commit `bbdfc975232da6afce1f1f661fc6d3ffe5bddf76`).
 - Workflow run `49306990147` for the CI update was observed pending at the last check. Do not mark tests/build as passing until the run completes successfully.
 - Earlier failure was in the prior commit's build step; no production/live repository was touched. Vercel beta deployment status remains independently checked and must be READY before presenting a preview as usable.
+
+
+## One-go delivery reaffirmed — 14 December 2026
+
+The user has explicitly restated: complete the whole implementation phase in one coordinated effort because the chat context window is limited. Do not fragment the work into many tiny user-facing increments or stop after planning/status updates. Continue the integrated beta implementation through completion, automated verification, deployment and documentation. Internal commits are acceptable for safe checkpoints, but the user should receive one coherent delivery report.
+
+Latest verified state:
+- Beta fix commit: `79a8d403efd951218ced16d23e555b8906ca808b`.
+- GitHub Actions run `49307474322`: Test and Build steps SUCCESS; Pages artifact upload SUCCESS; deploy job was still in progress at last observation.
+- Vercel beta deployment `dpl_HyFB8Da9mP32vNryL9LpvFYeCDsK`: READY for exact commit `79a8d403efd951218ced16d23e555b8906ca808b`.
+- Preview: https://prateektest39-lsc4x1pio-coaderx39-1950.vercel.app
+- Automated CI and Vercel readiness are not substitutes for Android/desktop, offline, cloud, restore or accessibility acceptance.
+
+Still incomplete: full restore implementation and round-trip validation; comprehensive offline/conflict semantics; app shell/navigation and six-pillar integration; shared AI Companion architecture/privacy controls; full regression and physical-device acceptance. Do not report these as complete.
+
+Safety boundaries remain: no Firebase rules/Auth changes or destructive cloud cleanup without explicit approval; no restore that races live Firestore snapshots/outbox; no production repository changes before beta acceptance and explicit transfer approval. Keep all active implementation in `coaderx39/the-test-subject`.
