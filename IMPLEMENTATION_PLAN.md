@@ -188,3 +188,17 @@ No app source code or user data was changed in this checkpoint. Broad implementa
 The beta app's configured Firebase project matches the project ID supplied with the rules (`realitytracker-3939393939`). The app uses authenticated UID-scoped paths and falls back to anonymous Firebase sign-in. The supplied global rule expired on 3 August 2026 and, if deployed as shown, now denies client access. It previously allowed unrestricted global access before expiry. Do not extend the date or deploy a replacement without emulator validation and explicit user approval.
 
 App implementation may proceed on non-destructive work, but cloud-sync acceptance and any persistence migration remain blocked pending a tested, approved security-rules change. See `STAGE_0_TECHNICAL_DISCOVERY.md` for the full assessment.
+
+
+## Implementation progress — first foundation slice
+
+The user explicitly asked to begin implementation and prioritize pace. The first beta-only code slice is committed:
+
+- `c1673078c4c09b4ab91ec3ccb0bd47c37e61d321` — persist pending Firestore patches to a UID-specific LocalStorage outbox before attempting network writes; restore and retry after reload/online.
+- `c8d15f46e7ebb29d11a86a0d4a7ac74d07622b34` — isolate in-memory queue ownership by authenticated UID and guard against cross-account queue serialization.
+
+This is an incremental, non-destructive foundation change. No existing stored data schema was migrated and no data was deleted.
+
+Verification gate: source was fetched back and inspected; Vercel builds for both commits were still QUEUED at last check. Local build/type-check and device tests are NOT YET RUN. Firestore cloud acceptance remains blocked by the expired rules supplied by the user; do not treat the local outbox as proof of cloud sync.
+
+Next implementation slices: complete versioned full-data backup/restore design and tests; improve sync observability/retry semantics; then app shell/navigation and pillar integration. Keep all work on beta only.
