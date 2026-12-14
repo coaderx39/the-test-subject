@@ -1954,6 +1954,7 @@ export default function App() {
   const trackerDataRef = useRef(trackerData);
   const cloudWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
   const pendingCloudPatchesRef = useRef<Record<string, { patch: Record<string, any>; revision: number }>>({});
+  const cloudOutboxOwnerUidRef = useRef<string | null>(null);
   const cloudPatchRevisionRef = useRef(0);
   const getPendingCloudPatch = (collectionName: string, documentId: string) =>
     pendingCloudPatchesRef.current[collectionName + "/" + documentId]?.patch || {};
@@ -2666,6 +2667,8 @@ export default function App() {
   const getCloudOutboxStorageKey = (uid: string) => `habit_os_cloud_outbox_v1_${uid}`;
 
   const saveCloudOutbox = (uid: string) => {
+    // Prevent an in-flight write from one account serializing another account's queue.
+    if (cloudOutboxOwnerUidRef.current !== uid) return;
     try {
       const entries = Object.entries(pendingCloudPatchesRef.current);
       if (entries.length === 0) {
@@ -2684,6 +2687,10 @@ export default function App() {
   const persistCloudDocument = async (collectionName: string, documentId: string, localPatch: any) => {
     if (!user || !db) return true;
     const uid = user.uid;
+    if (cloudOutboxOwnerUidRef.current !== uid) {
+      pendingCloudPatchesRef.current = {};
+      cloudOutboxOwnerUidRef.current = uid;
+    }
     const pendingKey = collectionName + "/" + documentId;
     const revision = ++cloudPatchRevisionRef.current;
     const previousPatch = pendingCloudPatchesRef.current[pendingKey]?.patch || {};
@@ -2721,6 +2728,13 @@ export default function App() {
     if (!user || !db) return;
 
     let retrying = false;
+
+    // Each authenticated account gets an isolated in-memory queue and local outbox.
+    if (cloudOutboxOwnerUidRef.current !== user.uid) {
+      pendingCloudPatchesRef.current = {};
+      cloudOutboxOwnerUidRef.current = user.uid;
+      cloudWriteQueueRef.current = Promise.resolve();
+    }
 
     // Restore this account's queued writes after a reload. Never mix queues between UIDs.
     try {
