@@ -1971,6 +1971,8 @@ export default function App() {
   const activeKrishnaRecognitionRef = useRef<any>(null);
 
   const t = (THEMES as any)[profile.activeTheme] || THEMES.brutalist;
+  // Keep the Squid Game and Spider-Verse home hero within their theme background palette.
+  const homeHeroSurface = ["squid", "spider"].includes(profile.activeTheme) ? t.card : `${t.header} border ${t.borderAccent}`;
 
   // Cleanup speech recognition on app mode change
   useEffect(() => {
@@ -4230,7 +4232,7 @@ Rules:
     return (
       <div className="apex-screen apex-screen--home space-y-4 sm:space-y-6 pb-10 animate-in fade-in zoom-in duration-300">
         {/* HERO PROFILE & METRICS CARD (SLEEK MOBILE-FIRST ARCHITECTURE) */}
-        <div className={`apex-home-hero p-4 sm:p-6 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-2xl transition-all ${t.header} border ${t.borderAccent}`}>
+        <div className={`apex-home-hero p-4 sm:p-6 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-2xl transition-all ${homeHeroSurface}`}>
           <div className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
 
           {/* Top Profile Row */}
