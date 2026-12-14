@@ -171,3 +171,36 @@ Verification:
 - Phase 4 source implementation is complete through `3d8ff53b474a024d74c15c340442ffb42724f391`; the first batch `ec9ac7e...` has a READY beta-project deployment, while the latest Settings/My Krishna batch still needs its own build and preview due Vercel's daily deployment API limit.
 - Next: finish CI/build verification, obtain the Phase 4 staging preview when deployment quota resets, and complete final Phase 5 regression/mobile/data-safety/performance checks. Production remains untouched.
 - Last known Phase 3 staging preview: `https://prateektest39-ong990jxr-coaderx39-1950.vercel.app`.
+
+
+## Habit OS 2.0 product blueprint — 14 December 2026
+
+The user approved moving from the initial product audit to the blueprint. The following planning documents have been committed to beta `main`:
+
+- `HABIT_OS_2_BLUEPRINT.md` — product promise, principles, six pillars, proposed navigation, disposition of existing features, AI Companion requirements, offline/data architecture, security, design and release definition.
+- `IMPLEMENTATION_PLAN.md` — one coordinated implementation agreement, Stage 0 gates, foundation, product/UX, AI, acceptance and live-transfer workstreams.
+- `TESTING_CHECKLIST.md` — explicit PASS / FAIL / NOT TESTED acceptance checklist.
+
+Documentation commits:
+- Blueprint: `f18430d0f763178b4decb0bf6399b535e3ca3f9a`
+- Implementation plan: `338150d7f6a466cb63f941edc46c82a8d67d58b8`
+- Testing checklist: `922f7decf279a996d3324c758ff03d53c4e24c4f`
+
+Product direction:
+- Six pillars: Plan, Execute, Learn, Reflect, Recover and Grow.
+- AI Companion is a shared intelligence layer across the pillars.
+- Recommended feature dispositions are documented in the blueprint. Merging a feature means preserving its data and useful capability; it does not authorize deleting records.
+- No feature expansion for its own sake. Reliability, integration, simplicity and data trust take priority.
+
+Implementation agreement:
+- User requests one coordinated end-to-end implementation effort due to limited chat context. Do not turn it into many fragmented feature-by-feature cycles.
+- Internal commits/checkpoints and tests remain appropriate; “one go” does not mean one unsafe giant commit or skipping verification.
+- Work only in `coaderx39/the-test-subject` beta until completion and explicit user approval.
+- Do not modify `coaderx39/for-my-use` production during planning or implementation.
+- Keep these documents and this handover updated so a new chat can resume without repeating discovery.
+
+Current gate:
+- Product blueprint and implementation/test plans are documented.
+- Implementation has NOT started.
+- Stage 0 remains open: verify exact beta baseline/deployment mapping; inventory persisted entities, LocalStorage keys and Firestore collections; inspect Firebase security rules and AI key handling; map every screen and dependency; establish performance/build baselines; define backup, migration and rollback; finalize screen-level navigation.
+- Do not begin broad code changes or destructive migration until Stage 0 is complete and the user has reviewed the blueprint.
