@@ -161,3 +161,34 @@ This is a code-level inventory only. No user Firestore documents or private user
 7. Finalize screen-level navigation and feature disposition for user review.
 
 **Implementation gate:** Do not begin broad refactoring, destructive migrations, account changes or production work until these gates are closed and the user has reviewed the completed Stage 0 findings.
+
+## Firebase rules cross-check — 14 December 2026
+
+The user supplied the following deployed-rules text from Firebase Console for project `realitytracker-3939393939`:
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.time < timestamp.date(2026, 8, 3);
+    }
+  }
+}
+```
+
+Verified against beta `src/App.tsx`:
+- The app's Firebase `projectId` is exactly `realitytracker-3939393939`; project mismatch is ruled out.
+- App data uses `artifacts/habit-tracker-pro-v1/users/{uid}/...`.
+- Auth initialization uses an injected custom token when available and otherwise calls `signInAnonymously`; Firestore document ownership is keyed by `user.uid`.
+
+Security assessment:
+- The supplied rule grants global read/write access to every document until 3 August 2026, without authentication or ownership checks.
+- As of 14 December 2026, its time condition is expired. If this exact ruleset is deployed, Firestore client reads/writes are denied now.
+- This is a critical security/configuration issue. It is not safe to restore access by extending the date or deploying an untested broad rule.
+- A UID-scoped ruleset is a candidate direction only; it has NOT been deployed or emulator-tested. Before changing rules, verify current deployed rules and Auth provider settings, test own-UID access, cross-UID denial, unauthenticated denial, queries and all app paths using disposable accounts.
+- No Firebase rules, Auth settings, or user data were changed by this review.
+
+Implementation handling:
+- Proceed with app-side work that does not require changing Firebase rules or destructively migrating stored data.
+- Keep cloud-sync acceptance explicitly BLOCKED until rules are securely validated and deployed with user approval. Do not describe cloud sync as working until verified.
