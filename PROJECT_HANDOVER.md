@@ -268,3 +268,12 @@ Continue the coordinated implementation without asking the user to repeat decisi
 
 
 - Follow-up `b9f10f50bb802e4766a84b1594cf35b3c5c4963c` closes the initial profile creation path as well: first-time Firestore profile creation now omits `geminiKey`.
+
+
+## Backup safety checkpoint — 14 December 2026
+
+- Added `src/backup.ts` with strict validation for the current `habit-os-backup` format (schema version 1), app identity, export timestamp, required data sections, and unsafe/excessively complex object keys.
+- Added Jest coverage in `src/backup.test.ts` for valid backups, wrong format, unsupported versions, incomplete data, invalid focus history and invalid timestamps.
+- Data Vault now has a non-destructive **Check an existing backup** flow. It accepts JSON files up to 50 MB, validates the structure, and displays a small content preview. It does not import, overwrite or upload anything.
+- Restore remains intentionally disabled. The app's cloud rules are not yet safely validated, and a restore must not race with cloud snapshots or replace an account's data without a verified rollback path.
+- Verification status: code was committed and fetched through GitHub. Automated Jest tests, TypeScript build, browser file-picker flow and Android PWA flow are NOT YET RUN. A Vercel READY deployment is still required and does not replace those tests.
