@@ -2663,8 +2663,27 @@ export default function App() {
   // ==========================================
   // DUAL SAVE WRAPPERS
   // ==========================================
+  const getCloudOutboxStorageKey = (uid: string) => `habit_os_cloud_outbox_v1_${uid}`;
+
+  const saveCloudOutbox = (uid: string) => {
+    try {
+      const entries = Object.entries(pendingCloudPatchesRef.current);
+      if (entries.length === 0) {
+        localStorage.removeItem(getCloudOutboxStorageKey(uid));
+        return;
+      }
+      localStorage.setItem(getCloudOutboxStorageKey(uid), JSON.stringify(
+        Object.fromEntries(entries.map(([key, value]) => [key, { patch: value.patch, revision: value.revision }]))
+      ));
+    } catch (error) {
+      // The app's primary local snapshots remain intact if browser storage is full or unavailable.
+      console.warn("Could not persist the cloud retry queue:", error);
+    }
+  };
+
   const persistCloudDocument = async (collectionName: string, documentId: string, localPatch: any) => {
     if (!user || !db) return true;
+    const uid = user.uid;
     const pendingKey = collectionName + "/" + documentId;
     const revision = ++cloudPatchRevisionRef.current;
     const previousPatch = pendingCloudPatchesRef.current[pendingKey]?.patch || {};
@@ -2672,13 +2691,15 @@ export default function App() {
       patch: { ...previousPatch, ...localPatch },
       revision,
     };
+    // Store the retry intent before attempting the network write so a reload cannot discard it.
+    saveCloudOutbox(uid);
     const write = cloudWriteQueueRef.current.then(async () => {
-      // Send only locally changed fields, not a stale full-document snapshot.
       const pending = pendingCloudPatchesRef.current[pendingKey];
       const patchToWrite = pending ? pending.patch : localPatch;
-      await setDoc(doc(db, "artifacts", appId, "users", user.uid, collectionName, documentId), patchToWrite, { merge: true });
+      await setDoc(doc(db, "artifacts", appId, "users", uid, collectionName, documentId), patchToWrite, { merge: true });
       if (pendingCloudPatchesRef.current[pendingKey]?.revision === pending?.revision) {
         delete pendingCloudPatchesRef.current[pendingKey];
+        saveCloudOutbox(uid);
       }
     });
     cloudWriteQueueRef.current = write.catch(() => undefined);
@@ -2687,8 +2708,6 @@ export default function App() {
       return true;
     } catch (error) {
       console.error("Cloud sync failed:", error);
-      // Avoid interrupting every interaction when the connection is unavailable.
-      // Show one gentle warning per app session; keep local changes intact.
       if (!cloudSyncWarningShownRef.current) {
         cloudSyncWarningShownRef.current = true;
         showMessage("Cloud sync is temporarily unavailable. Your changes are saved on this device.");
@@ -2702,6 +2721,30 @@ export default function App() {
     if (!user || !db) return;
 
     let retrying = false;
+
+    // Restore this account's queued writes after a reload. Never mix queues between UIDs.
+    try {
+      const storedQueue = localStorage.getItem(getCloudOutboxStorageKey(user.uid));
+      if (storedQueue) {
+        const parsedQueue = JSON.parse(storedQueue);
+        if (parsedQueue && typeof parsedQueue === "object" && !Array.isArray(parsedQueue)) {
+          Object.entries(parsedQueue).forEach(([key, value]: [string, any]) => {
+            if (!key.includes("/") || !value || typeof value !== "object" || !value.patch || typeof value.patch !== "object") return;
+            const current = pendingCloudPatchesRef.current[key];
+            const storedRevision = Number(value.revision) || 0;
+            if (!current || storedRevision >= current.revision) {
+              pendingCloudPatchesRef.current[key] = {
+                patch: { ...(current?.patch || {}), ...value.patch },
+                revision: Math.max(storedRevision, ++cloudPatchRevisionRef.current),
+              };
+            }
+          });
+        }
+      }
+    } catch (error) {
+      console.warn("Could not restore the cloud retry queue:", error);
+    }
+
     const retryPendingCloudPatches = async () => {
       if (retrying || !navigator.onLine) return;
       retrying = true;
@@ -2724,6 +2767,7 @@ export default function App() {
             );
             if (pendingCloudPatchesRef.current[pendingKey]?.revision === revisionSnapshot) {
               delete pendingCloudPatchesRef.current[pendingKey];
+              saveCloudOutbox(user.uid);
             }
           });
           cloudWriteQueueRef.current = write.catch(() => undefined);
@@ -2731,7 +2775,6 @@ export default function App() {
           try {
             await write;
           } catch (error) {
-            // Keep this patch queued; a later online event or write can retry it.
             console.warn("Pending cloud sync retry failed:", error);
           }
         }
