@@ -232,3 +232,21 @@ Next gates: obtain deployed Firestore rules/Auth configuration; finish route/fea
 - User-supplied rules globally allowed reads/writes only until 2026-08-03. On 2026-12-14 this condition is expired; if deployed as shown, cloud client access is denied. The earlier period was globally unrestricted.
 - No rules or Auth settings were changed. Do not extend the date or deploy candidate rules without Emulator/Rules Playground validation and explicit user approval.
 - User has now asked to prioritize implementation. Proceed with safe, non-destructive app work, but treat cloud sync and persistence migration as gated until rules are safely validated.
+
+
+## Habit OS 2.0 implementation started — 14 December 2026
+
+The user explicitly directed us to stop waiting and begin implementation quickly. Beta-only source work has started.
+
+First foundation commits:
+- `c1673078c4c09b4ab91ec3ccb0bd47c37e61d321`: persist pending cloud patches in a UID-specific LocalStorage outbox before network attempts; restore the queue on app startup and retry on reconnect.
+- `c8d15f46e7ebb29d11a86a0d4a7ac74d07622b34`: isolate the in-memory outbox by authenticated UID and prevent cross-account queue persistence.
+
+Current state:
+- Both commits are on beta `main`; no production/live repository was touched.
+- Existing data keys and Firestore schema were not migrated/deleted.
+- Vercel deployments for these commits were QUEUED at last check, not yet confirmed READY.
+- No local build/type-check, Android/desktop runtime test, offline-restart test or two-account test has yet passed.
+- Firestore cloud writes remain gated by the expired rules provided by the user. No Firebase rules or Auth settings have been changed.
+
+Continue the coordinated implementation without asking the user to repeat decisions. Keep this handover updated with exact commits, build status, tests and unresolved risks.
