@@ -277,3 +277,11 @@ Continue the coordinated implementation without asking the user to repeat decisi
 - Data Vault now has a non-destructive **Check an existing backup** flow. It accepts JSON files up to 50 MB, validates the structure, and displays a small content preview. It does not import, overwrite or upload anything.
 - Restore remains intentionally disabled. The app's cloud rules are not yet safely validated, and a restore must not race with cloud snapshots or replace an account's data without a verified rollback path.
 - Verification status: code was committed and fetched through GitHub. Automated Jest tests, TypeScript build, browser file-picker flow and Android PWA flow are NOT YET RUN. A Vercel READY deployment is still required and does not replace those tests.
+
+
+## CI verification improvement — 14 December 2026
+
+- The first GitHub Pages build after adding the backup inspector failed with TypeScript 4.4 diagnostic TS2339 on the discriminated validation result. Fixed by using an explicit `result.valid === false` check in `src/App.tsx` (commit `e63bd5383c8794f2347584240ee38fcf3922e23b`).
+- The GitHub Actions workflow was updated to Node 22 (Firebase dependencies require Node 20+), deterministic `npm ci`, and a Jest test step before the production build (commit `bbdfc975232da6afce1f1f661fc6d3ffe5bddf76`).
+- Workflow run `49306990147` for the CI update was observed pending at the last check. Do not mark tests/build as passing until the run completes successfully.
+- Earlier failure was in the prior commit's build step; no production/live repository was touched. Vercel beta deployment status remains independently checked and must be READY before presenting a preview as usable.
