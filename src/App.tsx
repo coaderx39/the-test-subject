@@ -2049,6 +2049,8 @@ export default function App() {
     const unsubsProfile = onSnapshot(profileRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
+        // Provider credentials are device-local only; never hydrate them from cloud profile data.
+        delete data.geminiKey;
         if (!data.customTasks || data.customTasks.length === 0) data.customTasks = DEFAULT_TASKS;
         data.customShopItems = ensureShopItems(data.customShopItems);
         data.enabledFeatures = { ...DEFAULT_ENABLED_FEATURES, ...(data.enabledFeatures || {}) };
@@ -2841,7 +2843,12 @@ export default function App() {
     } catch (e) {
       console.warn("Storage write error:", e);
     }
-    await persistCloudDocument("rpg_profile", "data", updates);
+    // Keep AI provider credentials in this browser's local profile only.
+    const cloudSafeUpdates = { ...updates };
+    delete cloudSafeUpdates.geminiKey;
+    if (Object.keys(cloudSafeUpdates).length > 0) {
+      await persistCloudDocument("rpg_profile", "data", cloudSafeUpdates);
+    }
   };
 
   const updateBrainFirebase = async (updates: any) => {
