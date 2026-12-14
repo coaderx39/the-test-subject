@@ -5649,6 +5649,47 @@ Rules:
     );
   };
 
+  const downloadFullBackup = () => {
+    try {
+      // Keep provider credentials out of portable backup files.
+      const { geminiKey: _excludedGeminiKey, ...portableProfile } = profile || {};
+      const backup = {
+        format: "habit-os-backup",
+        schemaVersion: 1,
+        appId: "habit-tracker-pro-v1",
+        exportedAt: new Date().toISOString(),
+        data: {
+          profile: portableProfile,
+          secondBrain: brain,
+          myKrishna: krishnaState,
+          habitTrackerByDate: trackerData,
+          focusSessionHistory: Array.isArray(focusSessionHistory) ? focusSessionHistory : [],
+          notificationDispatchState: safeJsonParse<any>(
+            localStorage.getItem("apex_notifications_dispatched_v1"),
+            {}
+          ),
+        },
+        privacy: {
+          providerApiKeyIncluded: false,
+          note: "AI provider credentials are intentionally excluded. Re-enter your provider key in Settings after restoring this backup.",
+        },
+      };
+      const file = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(file);
+      const element = document.createElement("a");
+      element.href = url;
+      element.download = `Habit_OS_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showMessage("Full backup downloaded. Keep it somewhere safe.");
+    } catch (error) {
+      console.error("Full backup export failed:", error);
+      showMessage("Backup could not be created. Please try again.");
+    }
+  };
+
   const renderVault = () => (
     <div className="apex-screen apex-screen--data-vault space-y-6 max-w-xl mx-auto pb-20 animate-in fade-in duration-300">
       <div className="flex items-center gap-3 sm:gap-4 mb-2 sm:mb-4">
@@ -5656,7 +5697,10 @@ Rules:
         <h2 className={`text-lg sm:text-2xl font-black flex items-center gap-2 ${t.textMain} ${t.fontHeading}`}><Download className={`w-5 h-5 sm:w-6 sm:h-6 ${t.textAccent}`} /> Data Vault</h2>
       </div>
       <div className={`p-5 sm:p-7 rounded-3xl shadow-2xl border ${t.card} ${t.borderAccent}`}>
-        <p className={`text-[10px] sm:text-sm mb-5 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Export a Habit Tracker report for your selected date range. This report does not include a full backup of other app sections.</p>
+        <p className={`text-[10px] sm:text-sm mb-5 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>Create a portable backup of your profile, habits, Second Brain, My Krishna conversations and focus history. Your AI provider key is excluded for privacy.</p>
+        <button onClick={downloadFullBackup} className={`w-full py-4 mb-5 text-xs sm:text-sm rounded-2xl flex justify-center items-center gap-2 tap-effect font-black uppercase tracking-wider ${t.btnPrimary} ${t.fontHeading}`}><Download size={18} /> Download Full Backup (JSON)</button>
+        <div className={`border-t ${t.borderAccent} pt-5 mt-2`}>
+          <p className={`text-[10px] sm:text-xs mb-4 leading-relaxed ${t.textMuted} ${t.fontHeading}`}>You can still export a readable Habit Tracker report for a selected date range:</p>
         <div className="space-y-3.5 sm:space-y-4 mb-5 sm:mb-6">
           <div>
             <label className={`block text-[9px] sm:text-xs font-black mb-1.5 uppercase tracking-widest ${t.textMuted} ${t.fontHeading}`}>START DATE</label>
@@ -5670,6 +5714,7 @@ Rules:
         <div className="grid grid-cols-1 gap-3">
           <button onClick={downloadExport} className={`w-full py-3.5 text-xs sm:text-sm rounded-2xl flex justify-center items-center gap-2 tap-effect font-black uppercase tracking-wider ${t.btnPrimary} ${t.fontHeading}`}><FileDown size={18} /> Download HTML Report</button>
           <button onClick={copyTextExport} className={`w-full py-3.5 text-xs sm:text-sm rounded-2xl flex justify-center items-center gap-2 tap-effect font-black uppercase tracking-wider ${copySuccess ? 'bg-green-600 text-white' : t.btnWarning} ${t.fontHeading}`}><Copy size={18} /> {copySuccess ? "Copied to Clipboard!" : "Copy as Plain Text"}</button>
+        </div>
         </div>
       </div>
     </div>
