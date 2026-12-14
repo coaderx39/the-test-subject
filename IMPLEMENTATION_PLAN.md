@@ -15,12 +15,12 @@ Keep this document, the blueprint, testing checklist and handover current. If co
 
 ## Stage 0 — Pre-implementation gates
 
-- [ ] Confirm exact beta baseline commit and Vercel project/deployment mapping.
-- [ ] Inventory all persisted entities, LocalStorage keys, Firestore collections/documents and user-owned data.
+- [x] Confirm exact beta baseline commit and Vercel project/deployment mapping (baseline `a5b7a9e...`; beta project `prateektest39`; latest deployment READY).
+- [x] Inventory source-visible LocalStorage keys and Firestore collection/document paths; entity-level schema inventory and private-data validation remain open.
 - [ ] Map every screen, route, modal, workspace and feature-toggle dependency.
-- [ ] Inspect Firebase security rules and authentication/account-switch behaviour.
-- [ ] Establish build, bundle-size, runtime and representative-device baselines.
-- [ ] Record current browser/device acceptance status honestly.
+- [ ] Inspect deployed Firebase security rules and authentication/account-switch behaviour (rules are not in the repository; deployed rules remain unverified).
+- [ ] Establish fresh build, bundle-size, runtime and representative-device baselines (latest Vercel deployment is READY, but this is not a fresh local/device test).
+- [x] Record current browser/device acceptance status honestly (NOT TESTED in this static audit).
 - [ ] Design and validate a complete export/restore format before any data migration.
 - [ ] Create a migration/rollback strategy for every changed persisted structure.
 - [ ] Confirm the final screen/navigation blueprint and feature disposition.
@@ -155,3 +155,29 @@ Keep this document, the blueprint, testing checklist and handover current. If co
 - [ ] Implementation start gate passed.
 
 **Do not begin broad implementation until the unchecked Stage 0 items are completed and the user has had a chance to review the blueprint.**
+
+
+## Stage 0 discovery checkpoint — 14 December 2026
+
+Static technical findings are recorded in `STAGE_0_TECHNICAL_DISCOVERY.md`.
+
+Verified:
+- Beta baseline is `a5b7a9e0ea659b794d8df18f394eecbd05bef7f2`.
+- Vercel project `prateektest39` is connected to beta repository `coaderx39/the-test-subject`; latest deployment for the baseline is READY.
+- Main app is a large React/TypeScript Create React App codebase with most functionality in `src/App.tsx` (523,778 bytes).
+- Source-visible LocalStorage keys and four Firestore data areas are inventoried.
+- Current Data Vault export is a Habit Tracker HTML report, not a full backup.
+- The offline retry queue is in-memory; a reload before acknowledgement can discard the queued retry record.
+- No service worker, explicit persistent Firestore cache setup, Firebase rules file or test files were found in the repository.
+- AI provider keys are part of the locally stored profile and are included in the profile's Firestore sync.
+- Latest Vercel deployment being READY does not establish mobile/offline/runtime acceptance.
+
+Still open:
+- Deployed Firestore rules/Auth configuration review.
+- Complete screen/feature dependency map.
+- Fresh build, bundle and runtime/device baselines.
+- Reproducible offline restart test.
+- Versioned complete backup/restore design and clean-account validation.
+- Migration/rollback plan and final screen-level design review.
+
+No app source code or user data was changed in this checkpoint. Broad implementation remains blocked until Stage 0 is complete and the user has reviewed the findings.
