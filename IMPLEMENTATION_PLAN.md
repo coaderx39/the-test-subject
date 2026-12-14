@@ -181,3 +181,10 @@ Still open:
 - Migration/rollback plan and final screen-level design review.
 
 No app source code or user data was changed in this checkpoint. Broad implementation remains blocked until Stage 0 is complete and the user has reviewed the findings.
+
+
+## Firebase rules confirmation — 14 December 2026
+
+The beta app's configured Firebase project matches the project ID supplied with the rules (`realitytracker-3939393939`). The app uses authenticated UID-scoped paths and falls back to anonymous Firebase sign-in. The supplied global rule expired on 3 August 2026 and, if deployed as shown, now denies client access. It previously allowed unrestricted global access before expiry. Do not extend the date or deploy a replacement without emulator validation and explicit user approval.
+
+App implementation may proceed on non-destructive work, but cloud-sync acceptance and any persistence migration remain blocked pending a tested, approved security-rules change. See `STAGE_0_TECHNICAL_DISCOVERY.md` for the full assessment.
